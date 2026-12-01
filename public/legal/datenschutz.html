@@ -14,6 +14,7 @@
     main { max-width:52rem; margin:0 auto; padding:2rem 1rem 4rem; }
     h1 { font-size:1.75rem; margin:0 0 1rem; } h2 { font-size:1.15rem; margin:2rem 0 .5rem; }
     .muted { color:var(--muted); } a { color:var(--accent); }
+    .notice { border:1px solid #d97706; background:rgba(245,158,11,.12); padding:.75rem 1rem; border-radius:.75rem; font-size:.95rem; }
     .table-wrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:.9rem; min-width:40rem; }
     th, td { border:1px solid var(--line); padding:.5rem; text-align:start; vertical-align:top; }
     [dir="rtl"] { font-family:'Cairo',system-ui,sans-serif; }
@@ -23,6 +24,7 @@
 <main>
   <p><a href="../index.html">← Zurück zur App / العودة إلى التطبيق</a></p>
   <h1>Datenschutzerklärung</h1>
+  <p class="notice"><strong>Hinweis zum Entwicklungs- und Testbetrieb:</strong> Diese Plattform befindet sich derzeit in der technischen Entwicklungs- und Testphase (Beta) und dient der Erprobung der Systemfunktionen vor der öffentlichen Aufnahme des Geschäftsbetriebs.</p>
 
   <h2>1. Verantwortlicher</h2>
   <p>Wissem Al Hamdoli<br>Faseela Platform<br>Dirksenstr. 3<br>Deutschland<br>E-Mail: wissamalhamdoli@gmail.com</p>
@@ -36,13 +38,14 @@
       <tr><td>Investitionsanfragen &amp; Anteile</td><td>Baum, Anzahl Anteile, Betrag, Status, Zeitstempel</td><td>Vertragsdurchführung</td><td>Art. 6 Abs. 1 lit. b, c DSGVO</td><td>Gesetzliche handels- und steuerrechtliche Aufbewahrungsfrist; nach Kontolöschung pseudonymisiert</td></tr>
       <tr><td>Zahlungsbelege</td><td>Hochgeladene Überweisungsbelege (JPG/PNG/PDF)</td><td>Prüfung des Zahlungseingangs durch das Vier-Augen-Prinzip</td><td>Art. 6 Abs. 1 lit. b, c DSGVO</td><td>10 Jahre Aufbewahrungsfrist für steuerrelevante Buchungsbelege</td></tr>
       <tr><td>Feldberichte (Landwirte) &amp; Pressprotokolle (Mühlen)</td><td>Notizen, optional Fotos/Sprachaufnahmen und GPS</td><td>Dokumentation der Pflege und Qualität</td><td>Art. 6 Abs. 1 lit. b DSGVO i.V.m. Art. 6 Abs. 1 lit. a DSGVO (Einwilligung bei optionaler Standorterfassung/Audio)</td><td>Dauer der aktiven Baumpflege-Dokumentation</td></tr>
+      <tr><td>Freiwillige E-Mail-Hinweise (Onboarding)</td><td>E-Mail-Adresse, bevorzugte Sprache, Einwilligungsstatus</td><td>Optionale Einführungshinweise nach der Registrierung (Tag 1/3/7)</td><td>Art. 6 Abs. 1 lit. a DSGVO (Einwilligung, jederzeit widerruflich im Profil oder per Abmeldelink)</td><td>Bis zum Widerruf oder zur Kontolöschung</td></tr>
       <tr><td>Sicherheitsprotokoll</td><td>Nutzer-ID, Aktion, Zeitpunkt</td><td>Nachvollziehbarkeit sicherheitsrelevanter Entscheidungen</td><td>Art. 6 Abs. 1 lit. c, f DSGVO</td><td>90 Tage, rollierend gelöscht</td></tr>
     </tbody>
   </table>
   </div>
 
   <h2>3. Empfänger und Hosting</h2>
-  <p>Anmeldung, Datenbank, Dateispeicher (Zahlungsbelege, Feldmedien) und die serverseitige Geschäftslogik betreibt <strong>Supabase Inc.</strong> als Auftragsverarbeiter auf Grundlage von Standardvertragsklauseln (SCC) und dem Data Privacy Framework. Das Projekt liegt in der Region <strong>eu-central-1 (Frankfurt am Main, Deutschland)</strong>. Die Web-App selbst (statische Dateien) wird über <strong>Firebase Hosting</strong> (Google Ireland Ltd.) ausgeliefert; dabei fallen nur technische Zugriffsdaten an (IP-Adresse, Zeitpunkt, angefragte Datei), keine Konto- oder Finanzdaten.</p>
+  <p>Anmeldung, Datenbank, Dateispeicher (Zahlungsbelege, Feldmedien) und die serverseitige Geschäftslogik betreibt <strong>Supabase Inc.</strong> als Auftragsverarbeiter auf Grundlage von Standardvertragsklauseln (SCC) und dem Data Privacy Framework. Das Projekt liegt in der Region <strong>eu-central-1 (Frankfurt am Main, Deutschland)</strong>. Der Versand von System- und Transaktions-E-Mails erfolgt über einen weisungsgebundenen E-Mail-Auftragsverarbeiter (Brevo / Sendinblue GmbH, EU). Die Web-App selbst (statische Dateien) wird über <strong>Firebase Hosting</strong> (Google Ireland Ltd.) ausgeliefert; dabei fallen nur technische Zugriffsdaten an (IP-Adresse, Zeitpunkt, angefragte Datei), keine Konto- oder Finanzdaten.</p>
 
   <h2>4. Keine Tracking- oder Werbedienste</h2>
   <p>Die App verwendet keine Analyse- oder Werbe-Tracker. Schriften und Skripte werden von unserem eigenen Server bzw. lokal aus der App ausgeliefert; es werden keine Drittanbieter-Tracking-Anfragen gestellt.</p>

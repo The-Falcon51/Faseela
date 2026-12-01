@@ -126,6 +126,8 @@
         gift_welcome_active: "نشطة وموثقة",
         gift_welcome_harvest: "مخصص الزيت:",
         gift_welcome_btn_dash: "عرض في لوحة التحكم",
+        beta_badge: "نسخة تجريبية",
+        beta_banner_text: "تنبيه: المنصة حالياً في مرحلة التطوير والاختبار التجريبي — لا يُمثّل المحتوى عرضاً تجارياً نهائياً بعد.",
         gift_result_note: "احتفظ بالرمز سرّاً: من يملكه يستطيع استلام الهدية. يمكنك إلغاؤه من قائمة «هداياي» ما دام غير مستعمَل.",
         gift_err_exists: "يوجد رمز هدية مفتوح لهذه الحصة بالفعل.",
         gift_err_precondition: "لا يمكن إهداء هذه الحصة الآن: تأكد من بريدك، ومن أن الحصة فعّالة ولا يوجد طلب زيت مفتوح لها.",
@@ -2106,7 +2108,7 @@
         invest_modal_cert_val: "مشمولة فوراً",
         invest_modal_pay_method_lbl: "طريقة الدفع والتسوية:",
         pay_method_card_title: "بطاقة مصرفية دولية (Visa / MasterCard)",
-        pay_method_local_title: "تحويل محلي داخل سوريا (سيريتل كاش / بيمو / الهرم)",
+        pay_method_local_title: "تحويل محلي داخل سوريا (وفق الحسابات المعتمدة في الطلب)",
         invest_modal_confirm_btn: "تأكيد الاستثمار وشراء الحصة الآن",
         farmer_payout_modal_title: "طلب سحب مستحقات الرعاية",
         farmer_payout_avail_lbl: "المبلغ المتاح للصرف الفوري الآن:",
@@ -2145,9 +2147,9 @@
         footer_link_mill: "بوابة أصحاب المعاصر",
         footer_link_farmer: "بوابة المزارعين الشركاء",
         footer_pay_cards: "• بطاقات ائتمان دولية (Visa / MasterCard)",
-        footer_pay_cash: "• سيريتل كاش / MTN كاش",
-        footer_pay_bank: "• تحويلات بنكية (بنك بيمو / البركة)",
-        footer_pay_exchange: "• شركة الهرم / الفؤاد للصرافة",
+        footer_pay_cash: "• محافظ الدفع المحلية المعتمدة",
+        footer_pay_bank: "• تحويل مصرفي إلى الحسابات المعلنة",
+        footer_pay_exchange: "• مكاتب الحوالات المعتمدة مع إرفاق الإيصال",
         footer_trust_badge: "توثيق GPS • عصر بارد معتمد • محصول عضوي سوري 100%",
         footer_compliance: "منظومة موثقة زراعياً ومحمية بنظام أمان متعدد الطبقات",
 
@@ -3932,6 +3934,8 @@
         gift_welcome_active: "Active & Recorded",
         gift_welcome_harvest: "Oil Allocation:",
         gift_welcome_btn_dash: "View in Dashboard",
+        beta_badge: "Beta / Test",
+        beta_banner_text: "Notice: This platform is currently in development and testing phase — not a live commercial offering yet.",
         gift_result_note: "Keep the code private: whoever holds it can claim the gift. You can cancel it from “My gifts” while it is unused.",
         gift_err_exists: "This share already has an open gift code.",
         gift_err_precondition: "This share cannot be gifted right now: verify your e-mail and make sure the share is active with no open oil request.",
@@ -4462,7 +4466,7 @@
         auth_otp_expiry: "Code expires in:",
         auth_otp_resend: "Resend Code",
         auth_otp_verify_btn: "Verify Code & Issue Digital Pass",
-        auth_rbac_footer_title: "Multi-Tenant Enterprise Security (RBAC):",
+        auth_rbac_footer_title: "Role-Based Access Control (RBAC):",
         auth_rbac_footer_desc: "Strict data isolation between investors, farmers, and mill operators. Each account accesses only authorized operational pages.",
         oil_spec_banner_title: "Certified Extra Virgin Olive Oil (EVOO) Lab Test",
         toast_default_msg: "Operation completed successfully",
@@ -4914,7 +4918,7 @@
         invest_modal_cert_val: "Included Instantly",
         invest_modal_pay_method_lbl: "Payment & Settlement Method:",
         pay_method_card_title: "International Card (Visa / MasterCard)",
-        pay_method_local_title: "Local Syria Settlement (Syriatel Cash / BEMO / Al-Haram)",
+        pay_method_local_title: "Local transfer in Syria (per listed receiving accounts)",
         invest_modal_confirm_btn: "Confirm Stewardship & Buy Share Now",
         farmer_payout_modal_title: "Request Care Earnings Disbursement",
         farmer_payout_avail_lbl: "Balance Ready for Immediate Payout:",
@@ -4953,9 +4957,9 @@
         footer_link_mill: "Olive Mills Portal",
         footer_link_farmer: "Partner Farmers",
         footer_pay_cards: "• International Cards (Visa / MasterCard)",
-        footer_pay_cash: "• Syriatel Cash / MTN Cash",
-        footer_pay_bank: "• Bank Transfers (BBSF / Al-Baraka)",
-        footer_pay_exchange: "• Al-Haram / Al-Fouad Exchange",
+        footer_pay_cash: "• Approved mobile wallets",
+        footer_pay_bank: "• Bank transfer to listed accounts",
+        footer_pay_exchange: "• Approved transfer offices with receipt upload",
         footer_trust_badge: "GPS Verified • Certified Cold Pressed • 100% Syrian Organic",
         footer_compliance: "Agriculturally Verified & Multi-Layer RLS Secured",
 
@@ -10435,6 +10439,64 @@
       }
     }
 
+    function clearSensitiveServerState() {
+      state.users = [];
+      state.financialLedger = [];
+      state.transactions = [];
+      state.userShares = [];
+      state.p2pListings = [];
+      state.financialApprovalsQueue = [];
+      state.supportTickets = [];
+      state.notifications = [];
+      state.emergencyAlerts = [];
+      state.farmerPayouts = [];
+      state.farmerPayoutHistory = [];
+      state.farmerWallet = { balance: 0, pending: 0, total_earned: 0, withdrawn: 0 };
+      state.storeOrders = [];
+      state.millBottlingOrders = [];
+      state.millBatches = [];
+      state.millTanks = [];
+      state.millTanksHistory = [];
+      state.pomaceDispatches = [];
+      state.farmerRequisitions = [];
+      state.virginGroves = [];
+      state.partnerMills = [];
+      state.iotStations = [];
+      state.financialStatement = [];
+      state.contractRegistry = [];
+      state.userSharesByTree = {};
+      Object.keys(localStorage).forEach(key => {
+        if (/^faseela_(?:chat_history|users|transactions|user_shares|farmer_|mill_|emergency_|notifications|support_|financial_|virgin_|store_)/.test(key)) {
+          try { localStorage.removeItem(key); } catch (_) {}
+        }
+      });
+      (state.trees || []).forEach(tree => {
+        ['farmer_name', 'farmer_name_en', 'farmer_phone', 'farmer_email', 'farm_id', 'farm_name', 'farm_name_en',
+          'mill_id', 'mill_name', 'mill_name_en', 'mill_batch_serial', 'gps_lat', 'gps_lng', 'gpsLat', 'gpsLng',
+          'farmer_phone', 'farmer_email', 'owner_email', 'owner_phone'].forEach(field => {
+          if (Object.prototype.hasOwnProperty.call(tree, field)) tree[field] = '';
+        });
+        if (tree.land_parcel && typeof tree.land_parcel === 'object') {
+          ['gps_corners', 'corners', 'coordinates', 'polygon', 'parcel_number', 'cadastral_number', 'owner_name'].forEach(field => {
+            if (Object.prototype.hasOwnProperty.call(tree.land_parcel, field)) tree.land_parcel[field] = null;
+          });
+          tree.land_parcel.has_land_option = false;
+        }
+        tree.maintenance_logs = [];
+        tree.timeline = [];
+        tree.lab_report = null;
+      });
+    }
+
+    function blockUnsupportedServerMutation(actionLabel) {
+      if (!state.serverMode) return false;
+      const isEn = state.currentLang !== 'ar';
+      showToast(isEn
+        ? `${actionLabel} is unavailable until the secure service is implemented. No data was changed.`
+        : `${actionLabel} غير متاح حتى تفعيل الخدمة الآمنة. لم يتم تغيير أي بيانات.`);
+      return true;
+    }
+
     // ---- Server mode (review F-05) -------------------------------------------------
     // Once a real backend session exists, every user-scoped list comes from the server.
     // Demo seed records are dropped so real accounts never see fabricated balances.
@@ -10444,17 +10506,32 @@
       state.transactions = [];
       state.myInvestments = [];
       state.financialApprovalsQueue = [];
+      state.p2pListings = [];
+      state.financialLedger = [];
+      state.supportTickets = [];
+      state.notifications = [];
+      state.emergencyAlerts = [];
       state.farmerPayouts = [];
+      state.farmerPayoutHistory = [];
       state.farmerRequisitions = [];
-      state.myFarmerUpdates = [];
+      state.storeOrders = [];
+      state.millBottlingOrders = [];
+      state.millBatches = [];
+      state.millTanks = [];
+      state.millTanksHistory = [];
+      state.pomaceDispatches = [];
+      state.virginGroves = [];
+      state.partnerMills = [];
+      state.iotStations = [];
+      state.users = [];
+      state.farmerWallet = { balance: 0, pending: 0, total_earned: 0, withdrawn: 0 };
       state.myPressingBatches = [];
       state.myOilAllocations = [];
       state.myOilRequests = [];
       state.myGifts = undefined;
       state.myReferral = null;
+      clearSensitiveServerState();
       if (typeof resetRewardsCache === 'function') resetRewardsCache();
-      state.farmerWallet = { balance: 0, pending: 0, total_earned: 0, withdrawn: 0 };
-      state.users = [];
     }
 
     function rerenderServerViews() {
@@ -10485,6 +10562,8 @@
       const user = event.detail;
       if (!user) {
         clearActiveSubscriptions();
+        if (state.serverMode) clearSensitiveServerState();
+        state.serverMode = false;
         state.currentUser = null;
         state.myInvestments = [];
         state.myRoleApplication = null;
@@ -10499,6 +10578,13 @@
       setTimeout(focusPendingGiftAfterSignIn, 600);
 
       clearActiveSubscriptions();
+      const adminClaim = user.role === 'admin';
+      const privilegedClaim = ['admin', 'finance_admin', 'quality_auditor'].includes(user.role);
+      if (!privilegedClaim) {
+        clearSensitiveServerState();
+        state.users = [];
+        if (['founder-control'].includes(getCurrentVisiblePage())) navigateTo('home');
+      }
       state.currentUser = {
         id: user.uid,
         uid: user.uid,
@@ -10519,14 +10605,15 @@
       };
       localStorage.removeItem('faseela_auth_user_id');
       localStorage.removeItem('faseela_oauth_token');
+      state.users = [];
       updateNavbarSecurityLocks();
 
-      // Subscribe to real-time server data (Supabase Realtime; replace, never merge with demo data)
+      // Subscribe only to data visible under this account's server role.
       if (window.FaseelaFirebase) {
         enterServerMode();
         const role = state.currentUser.role;
         if (role === 'investor' || role === 'admin') {
-          subscribeServer('watchMyInvestments', (items) => {
+        subscribeServer('watchMyInvestments', (items) => {
             state.myInvestments = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             rerenderServerViews();
           }, 'investment requests');
@@ -15918,6 +16005,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function confirmBoutiqueOrder() {
+      if (blockUnsupportedServerMutation(t('order_field_payment'))) return;
       if (!state.activeBoutiqueProduct) return;
 
       const prod = state.activeBoutiqueProduct;
@@ -16375,6 +16463,7 @@ function setMarketplaceViewMode(mode) {
 
     function submitP2PListing(e) {
       e.preventDefault();
+      if (blockUnsupportedServerMutation(t('p2p_modal_list_title'))) return;
       const shareId = document.getElementById('p2p-list-asset-select').value;
       const rawPrice = parseFloat(document.getElementById('p2p-list-price-input').value);
       const isEn = state.currentLang !== 'ar';
@@ -16557,6 +16646,7 @@ function setMarketplaceViewMode(mode) {
 
     function submitFarmerAdvance(e) {
       e.preventDefault();
+      if (blockUnsupportedServerMutation(t('farmer_adv_modal_title'))) return;
       const isEn = state.currentLang !== 'ar';
       const rawAmount = parseInt(document.getElementById('farmer-adv-amount').value, 10);
       if (isNaN(rawAmount) || rawAmount <= 0) {
@@ -16612,6 +16702,7 @@ function setMarketplaceViewMode(mode) {
 
     function submitTankLabTest(e) {
       e.preventDefault();
+      if (blockUnsupportedServerMutation(t('mill_tank_test_modal_title'))) return;
       const tankId = document.getElementById('tank-test-select').value;
       const isEn = state.currentLang !== 'ar';
       const rawAcidity = parseFloat(document.getElementById('tank-test-acidity').value);
@@ -17539,18 +17630,21 @@ function setMarketplaceViewMode(mode) {
     }
 
     function confirmYieldDispatchOrder() {
+      if (blockUnsupportedServerMutation(t('oil_payout_modal_title'))) return;
       const isEn = state.currentLang !== 'ar';
       showToast(isEn ? "📦 Order submitted! Your 7.4L EVOO dispatch staged with Climate Fleet." : "📦 تم إرسال الطلب بنجاح! تم قيد شحنة الزيت الخاصة بك للتجهيز والتسليم المبرد.");
       playAcousticChime(650, 0.15);
     }
 
     function confirmYieldLiquidation() {
+      if (blockUnsupportedServerMutation(t('oil_payout_modal_title'))) return;
       const isEn = state.currentLang !== 'ar';
       showToast(isEn ? "💰 Liquidation confirmed! $96.20 (1,443,000 SYP) credited to your wallet balance." : "💰 تم التسييل بنجاح! تم قيد 1,443,000 ل.س ($96.20) في رصيد محفظتك المتاح.");
       playAcousticChime(700, 0.15);
     }
 
     function confirmYieldDonation() {
+      if (blockUnsupportedServerMutation(t('oil_payout_modal_title'))) return;
       const isEn = state.currentLang !== 'ar';
       showToast(isEn ? "🌿 Donation deed issued! May your blessed olive oil bring abundant blessing." : "🌿 جزاك الله خيراً! تم إصدار سند الإهداء الخيري وتخصيص الزيت للأسر المستفيدة.");
       playAcousticChime(750, 0.2);
@@ -17785,6 +17879,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function submitFarmerPayout() {
+      if (blockUnsupportedServerMutation(t('farmer_btn_payout'))) return;
       if (!state.currentUser || (state.currentUser.role !== 'farmer' && state.currentUser.role !== 'admin')) {
         const reqRole = state.currentLang !== 'ar' ? 'Partner Farmer' : 'مزارع شريك معتمد';
         const msg = state.currentLang !== 'ar' ? 'Subsidies withdrawal is reserved for partner farmers.' : 'طلب صرف المستحقات مخصص فقط للمزارعين الشركاء الموثقين.';
@@ -17874,6 +17969,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function submitEmergencyVoiceAlert() {
+      if (blockUnsupportedServerMutation(t('farmer_btn_emergency'))) return;
       if (!state.currentUser || (state.currentUser.role !== 'farmer' && state.currentUser.role !== 'admin')) {
         const reqRole = state.currentLang !== 'ar' ? 'Partner Farmer' : 'مزارع شريك معتمد';
         const msg = state.currentLang !== 'ar' ? 'Emergency field alerts are reserved for verified farmers.' : 'نداءات الطوارئ الحقلية محصورة بالمزارعين والفرق الزراعية الميدانية.';
@@ -17905,6 +18001,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function resolveEmergencyAlert(alertId) {
+      if (blockUnsupportedServerMutation(t('farmer_btn_emergency'))) return;
       if (state.emergencyAlerts) {
         state.emergencyAlerts = state.emergencyAlerts.filter(a => a.id !== alertId);
         savePlatformState();
@@ -18489,6 +18586,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function bookFarmerMillDelivery() {
+      if (blockUnsupportedServerMutation(t('farmer_mill_booking_title'))) return;
       const isEn = state.currentLang !== 'ar';
       if (!state.currentUser || (state.currentUser.role !== 'farmer' && state.currentUser.role !== 'admin')) {
         const reqRole = isEn ? 'Certified Field Farmer' : 'مزارع ميداني معتمد';
@@ -18501,6 +18599,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function requestFarmerInput(itemKey) {
+      if (blockUnsupportedServerMutation(t('farmer_req_inputs_title'))) return;
       const isEn = state.currentLang !== 'ar';
       showToast(isEn ? "📦 Equipment requisition sent to cooperative: 50 ventilated crates scheduled for delivery." : "📦 تم إرسال طلب المستلزمات بنجاح: سيتم تسليم 50 صندوقاً مهواة لمزرعتك غداً.");
       playAcousticChime(650, 0.15);
@@ -18623,7 +18722,13 @@ function setMarketplaceViewMode(mode) {
     }
 
     function switchFounderSubTab(tabName) {
-      if (state.currentUser && ['finance_admin', 'quality_auditor'].includes(state.currentUser.role)) tabName = 'approvals';
+      if (state.serverMode) {
+        const role = state.currentUser?.role;
+        if (['finance_admin', 'quality_auditor'].includes(role)) tabName = 'approvals';
+        else if (role !== 'admin') return;
+      } else if (state.currentUser && ['finance_admin', 'quality_auditor'].includes(state.currentUser.role)) {
+        tabName = 'approvals';
+      }
       currentFounderSubTab = tabName;
       const tabs = ['overview', 'users', 'fleet', 'telemetry', 'audit', 'decisions', 'approvals', 'contracts_editor'];
       tabs.forEach(tName => {
@@ -18644,7 +18749,8 @@ function setMarketplaceViewMode(mode) {
       });
 
       if (tabName === 'overview') {
-        renderFounderControl();
+        if (!state.serverMode) renderFounderControl();
+        else loadFounderSystemStatus();
       } else if (tabName === 'users') {
         renderFounderUsers();
       } else if (tabName === 'fleet') {
@@ -18670,12 +18776,24 @@ function setMarketplaceViewMode(mode) {
     const REVIEWER_ONLY_ROLES = ['finance_admin', 'quality_auditor'];
 
     function applyFounderRoleScope() {
-      const reviewerOnly = !!state.currentUser && REVIEWER_ONLY_ROLES.includes(state.currentUser.role);
-      ['overview', 'users', 'fleet', 'telemetry', 'audit', 'decisions', 'contracts_editor'].forEach(tab => {
-        document.getElementById(`btn-fndr-tab-${tab}`)?.classList.toggle('hidden', reviewerOnly);
+      const role = state.currentUser?.role;
+      const reviewerOnly = ['finance_admin', 'quality_auditor'].includes(role);
+      const serverStaff = state.serverMode === true;
+      const hiddenTabs = reviewerOnly
+        ? ['overview', 'users', 'fleet', 'telemetry', 'audit', 'decisions', 'contracts_editor']
+        : serverStaff
+          ? ['overview', 'users', 'fleet', 'telemetry', 'audit', 'decisions', 'contracts_editor']
+          : [];
+      ['overview', 'users', 'fleet', 'telemetry', 'audit', 'decisions', 'approvals', 'contracts_editor'].forEach(tab => {
+        document.getElementById(`btn-fndr-tab-${tab}`)?.classList.toggle('hidden', hiddenTabs.includes(tab));
       });
+      if (serverStaff) {
+        ['overview', 'users', 'fleet', 'telemetry', 'audit', 'decisions', 'contracts_editor'].forEach(tab => {
+          document.getElementById(`panel-fndr-${tab}`)?.classList.add('hidden');
+        });
+      }
       const banner = document.getElementById('fndr-preview-banner');
-      if (banner) banner.classList.toggle('hidden', !state.serverMode || reviewerOnly);
+      if (banner) banner.classList.toggle('hidden', !serverStaff);
       return reviewerOnly;
     }
 
@@ -18838,9 +18956,25 @@ function setMarketplaceViewMode(mode) {
 
     function renderFounderControl() {
       const isEn = state.currentLang !== 'ar';
-      if (applyFounderRoleScope()) {
+      const role = state.currentUser?.role;
+      const reviewerOnly = ['finance_admin', 'quality_auditor'].includes(role);
+      if (state.serverMode) {
+        if (!['admin', 'finance_admin', 'quality_auditor'].includes(role)) return;
+        applyFounderRoleScope();
+        if (reviewerOnly) {
+          document.getElementById('panel-fndr-overview')?.classList.add('hidden');
+          switchFounderSubTab('approvals');
+          loadServerReviewQueues();
+          return;
+        }
+        loadServerUsersDirectory();
+        loadFounderSystemStatus();
         switchFounderSubTab('approvals');
-        loadServerReviewQueues();
+        return;
+      }
+      if (reviewerOnly) {
+        document.getElementById('panel-fndr-overview')?.classList.add('hidden');
+        switchFounderSubTab('approvals');
         return;
       }
       loadServerUsersDirectory();
@@ -19261,7 +19395,11 @@ function setMarketplaceViewMode(mode) {
     async function saveFounderUserEdit(e) {
       if (e && e.preventDefault) e.preventDefault();
       const isEn = state.currentLang !== 'ar';
-      if (!state.serverMode || !window.FaseelaFirebase?.adminSetUserRole) {
+      if (!state.serverMode) {
+        showToast(isEn ? 'Sign in with an approved admin account to change users.' : 'سجّل الدخول بحساب إدارة معتمد لتعديل المستخدمين.');
+        return;
+      }
+      if (!window.FaseelaFirebase?.adminSetUserRole) {
         showToast(isEn
           ? 'Account and role administration is available only with a server session.'
           : 'إدارة الحسابات والأدوار متاحة فقط مع جلسة خادم.');
@@ -19337,6 +19475,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function openFounderDirectAlertModal(userId) {
+      if (blockUnsupportedServerMutation(t('fndr_alert_custom_title'))) return;
       const u = (state.users || []).find(x => x.id === userId);
       if (!u) return;
       document.getElementById('fndr-alert-target-user-id').value = u.id;
@@ -19351,6 +19490,7 @@ function setMarketplaceViewMode(mode) {
 
     function submitFounderDirectAlert(e) {
       if (e && e.preventDefault) e.preventDefault();
+      if (blockUnsupportedServerMutation(t('fndr_alert_custom_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -19409,6 +19549,13 @@ function setMarketplaceViewMode(mode) {
     }
 
     function toggleUserSuspend(userId) {
+      if (state.serverMode) {
+        const user = (state.users || []).find(item => item.id === userId);
+        if (!user || !window.FaseelaBackend?.adminSetUserStatus) return;
+        const next = user.status === 'suspended' ? 'active' : 'suspended';
+        window.FaseelaBackend.adminSetUserStatus({ userId, status: next }).then(() => loadFounderUsersDirectory());
+        return;
+      }
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -19435,6 +19582,12 @@ function setMarketplaceViewMode(mode) {
     }
 
     function founderDeleteUser(userId) {
+      if (state.serverMode) {
+        showToast(state.currentLang !== 'ar'
+          ? 'Self-service deletion is available in account settings; admin deletion is disabled.'
+          : 'الحذف الذاتي متاح من إعدادات الحساب؛ حذف المستخدم عبر الإدارة غير متاح.');
+        return;
+      }
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -19462,6 +19615,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function bulkVerifyPendingUsers() {
+      if (blockUnsupportedServerMutation(t('fndr_btn_bulk_verify'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -19483,6 +19637,10 @@ function setMarketplaceViewMode(mode) {
     }
 
     function exportUsersDirectoryJson() {
+      if (state.serverMode) {
+        showToast(state.currentLang !== 'ar' ? 'Use the audited admin directory export in the admin panel.' : 'استخدم التصدير المدقق من لوحة الإدارة.');
+        return;
+      }
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -19505,6 +19663,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function toggleUserVerification(userId) {
+      if (blockUnsupportedServerMutation(t('fndr_user_btn_toggle_verify'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -19811,6 +19970,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function quickUpdateTreeStatus(treeId) {
+      if (blockUnsupportedServerMutation(t('fndr_btn_update_status'))) return;
       const tree = state.trees.find(t => t.id === treeId);
       if (!tree) return;
       tree.harvest_status = tree.harvest_status === 'ready' ? 'maturing' : 'ready';
@@ -19879,6 +20039,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function pingAgroTelemetry() {
+      if (blockUnsupportedServerMutation(t('fndr_btn_ping_sensors'))) return;
       playAcousticChime(900, 0.2);
       (state.iotStations || []).forEach(st => {
         st.soil_moisture = Math.min(85, Math.max(45, st.soil_moisture + (Math.floor(Math.random() * 3) - 1)));
@@ -19890,6 +20051,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function dispatchIrrigationNotice() {
+      if (blockUnsupportedServerMutation(t('fndr_btn_irrigation_alert'))) return;
       const isEn = state.currentLang !== 'ar';
       playAcousticChime(750, 0.3);
       if (state.notifications) {
@@ -19913,6 +20075,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function savePlatformFeePolicy() {
+      if (blockUnsupportedServerMutation(t('fndr_btn_save_policy'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -19927,6 +20090,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function runSolvencyAudit() {
+      if (blockUnsupportedServerMutation(t('fndr_solvency_title'))) return;
       playAcousticChime(850, 0.3);
       const isEn = state.currentLang !== 'ar';
       const msg = isEn 
@@ -19964,6 +20128,17 @@ function setMarketplaceViewMode(mode) {
       const tbody = document.getElementById('founder-audit-stream-tbody');
       if (!tbody) return;
       const isEn = state.currentLang !== 'ar';
+      if (state.serverMode) {
+        tbody.replaceChildren();
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.className = 'p-6 text-center text-stone-500 dark:text-stone-400';
+        cell.textContent = isEn ? 'The audit stream is not connected to the server in this view.' : 'سجل التدقيق غير مرتبط بالخادم في هذه الشاشة.';
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+      }
 
       const auditEvents = [
         {
@@ -20055,6 +20230,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function broadcastSystemAnnouncement() {
+      if (blockUnsupportedServerMutation(t('fndr_btn_broadcast'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -20075,6 +20251,7 @@ function setMarketplaceViewMode(mode) {
 
     function submitSystemBroadcast(e) {
       if (e && e.preventDefault) e.preventDefault();
+      if (blockUnsupportedServerMutation(t('fndr_btn_broadcast'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -20118,6 +20295,7 @@ function setMarketplaceViewMode(mode) {
 
     let isMaintenanceActive = false;
     function toggleMaintenanceMode() {
+      if (blockUnsupportedServerMutation(t('fndr_btn_freeze'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -20138,6 +20316,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function emergencyDisburseRelief() {
+      if (blockUnsupportedServerMutation(t('fndr_btn_relief'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -20153,6 +20332,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function exportExecutiveAuditDossier() {
+      if (blockUnsupportedServerMutation(t('fndr_btn_export_audit'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -20221,6 +20401,7 @@ function setMarketplaceViewMode(mode) {
 
     function submitPartnerMillApplication(e) {
       if (e) e.preventDefault();
+      if (blockUnsupportedServerMutation(t('mill_reg_modal_title'))) return;
       const isEn = state.currentLang !== 'ar';
 
       const name = document.getElementById('reg-mill-name')?.value.trim();
@@ -20411,6 +20592,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function approvePartnerMill(millId) {
+      if (blockUnsupportedServerMutation(t('fndr_mills_gov_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام والمؤسس');
         return;
@@ -20434,6 +20616,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function rejectPartnerMill(millId) {
+      if (blockUnsupportedServerMutation(t('fndr_mills_gov_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام والمؤسس');
         return;
@@ -20745,6 +20928,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function settleMillingFee() {
+      if (blockUnsupportedServerMutation(t('mill_fee_calc_title'))) return;
       const weight = parseFloat(document.getElementById('calc-fee-weight')?.value || 0);
       const oil = parseFloat(document.getElementById('calc-fee-oil')?.value || 0);
       const mode = document.querySelector('input[name="mill-fee-mode"]:checked')?.value || 'in_kind';
@@ -20797,6 +20981,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function confirmBottlingDispatch(orderId) {
+      if (blockUnsupportedServerMutation(t('mill_bot_title'))) return;
       const ord = state.millBottlingOrders?.find(o => o.id === orderId);
       if (!ord) return;
       const isEn = state.currentLang !== 'ar';
@@ -23856,6 +24041,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function submitHarvestOption() {
+      if (blockUnsupportedServerMutation(t('dash_harvest_select_mode_title'))) return;
       const eligibility = getHarvestEligibility();
       if (!eligibility.canClaim) {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: No ready harvest available to claim.' : 'غير مصرح: لا يوجد محصول معصور جاهز للاستلام حالياً.');
@@ -25589,28 +25775,28 @@ function setMarketplaceViewMode(mode) {
         return `
           <tr class="hover:bg-stone-50 dark:hover:bg-stone-850/50 transition-all border-b border-stone-100 dark:border-stone-800 text-stone-800 dark:text-stone-200">
             <td class="py-3 px-4 font-mono font-bold">
-              <button type="button" data-click="inspectFinancialRequest('${item.id}')" class="text-purple-700 dark:text-purple-400 hover:underline cursor-pointer flex items-center gap-1 font-mono">
+              <button type="button" data-click="inspectFinancialRequest('${item.id}')" class="text-purple-800 dark:text-purple-300 hover:underline cursor-pointer flex items-center gap-1 font-mono">
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                 <span>${escapeHtml(item.id)}</span>
               </button>
             </td>
             <td class="py-3 px-4 font-black">
               <span>${escapeHtml(uName)}</span>
-              <span class="block text-[10px] text-stone-400">${escapeHtml(item.role)}</span>
+              <span class="block text-[10px] text-stone-600 dark:text-stone-300">${escapeHtml(item.role)}</span>
             </td>
             <td class="py-3 px-4 font-bold text-stone-700 dark:text-stone-300">
               <span class="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[10.5px]">${escapeHtml(typeLbl)}</span>
             </td>
-            <td class="py-3 px-4 font-mono font-black text-emerald-600 dark:text-emerald-400">
+            <td class="py-3 px-4 font-mono font-black text-emerald-700 dark:text-emerald-300">
               ${item.amount_syp.toLocaleString()} ${isEn ? 'SYP' : 'ل.س'}
-              <span class="block text-[10px] text-stone-400 font-normal">($${item.amount_usd.toFixed(2)})</span>
+              <span class="block text-[10px] text-stone-600 dark:text-stone-300 font-normal">($${item.amount_usd.toFixed(2)})</span>
             </td>
-            <td class="py-3 px-4 text-[11px] font-medium text-stone-600 dark:text-stone-400">${escapeHtml(item.channel)}</td>
-            <td class="py-3 px-4 font-mono text-[11px] text-stone-500">${escapeHtml(item.date)}</td>
+            <td class="py-3 px-4 text-[11px] font-medium text-stone-600 dark:text-stone-300">${escapeHtml(item.channel)}</td>
+            <td class="py-3 px-4 font-mono text-[11px] text-stone-600 dark:text-stone-300">${escapeHtml(item.date)}</td>
             <td class="py-3 px-4 text-center">
               ${isPending ? `
                 <div class="flex items-center justify-center gap-1.5">
-                  <button type="button" data-click="approveFinancialRequest('${item.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shadow-2xs">
+                  <button type="button" data-click="approveFinancialRequest('${item.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shadow-2xs">
                     ${isEn ? 'Approve' : 'اعتماد وصرف'}
                   </button>
                   <button type="button" data-click="rejectFinancialRequest('${item.id}')" class="bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 hover:bg-red-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">
@@ -25642,6 +25828,7 @@ function setMarketplaceViewMode(mode) {
     var currentFinanceSearch = '';
 
     function toggleP2PCircuitBreaker() {
+      if (blockUnsupportedServerMutation(t('fndr_p2p_circuit_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -25682,6 +25869,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function announceHarvestSeasonKickoff() {
+      if (blockUnsupportedServerMutation(t('fndr_press_season_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -25711,6 +25899,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function toggleMandatoryIocAudit() {
+      if (blockUnsupportedServerMutation(t('fndr_ioc_protocol_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -26101,9 +26290,18 @@ function setMarketplaceViewMode(mode) {
       const isEn = state.currentLang !== 'ar';
       const item = (state.financialApprovalsQueue || []).find(r => r.id === reqId);
       if (!item) return;
+      if (state.serverMode && item?.isServerItem !== true) {
+        showToast(isEn ? 'Only server review items can be decided in a live session.' : 'لا يمكن اتخاذ قرار إلا على طلبات حقيقية واردة من الخادم.');
+        return;
+      }
       if (item.isServerItem && item.type === 'farmer_update' && !reviewedContent.has(item.id)) {
         showToast(isEn ? 'Open the report first: approving publishes its text and photos.' : 'افتح التقرير أولاً: الاعتماد ينشر نصه وصوره للعامة.');
         inspectFinancialRequest(item.id);
+        return;
+      }
+
+      if (state.serverMode && item?.isServerItem !== true) {
+        showToast(isEn ? 'Only server review items can be decided in a live session.' : 'لا يمكن اتخاذ قرار إلا على طلبات حقيقية واردة من الخادم.');
         return;
       }
 
@@ -26619,6 +26817,7 @@ function setMarketplaceViewMode(mode) {
 
     // 4. Agricultural Commodity Pricing
     function saveAgriculturalPricing() {
+      if (blockUnsupportedServerMutation(t('fndr_crop_pricing_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -26740,6 +26939,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function openSupportTicketReplyModal(tktId) {
+      if (blockUnsupportedServerMutation(t('fndr_disputes_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -26768,6 +26968,7 @@ function setMarketplaceViewMode(mode) {
 
     function submitSupportTicketReply(e) {
       if (e && e.preventDefault) e.preventDefault();
+      if (blockUnsupportedServerMutation(t('fndr_disputes_title'))) return;
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         showToast(state.currentLang !== 'ar' ? 'Unauthorized: Founder root clearance required' : 'غير مصرح: يتطلب صلاحيات المدير العام');
         return;
@@ -26816,6 +27017,7 @@ function setMarketplaceViewMode(mode) {
 
     // 7. Mill Pomace & Tanks
     function submitPomaceDispatch() {
+      if (blockUnsupportedServerMutation(t('mill_pomace_modal_title'))) return;
       const isEn = state.currentLang !== 'ar';
       const prodVal = document.getElementById('mill-pomace-product').value;
       const recipient = document.getElementById('mill-pomace-recipient').value.trim();
@@ -26892,6 +27094,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function submitTankTransfer() {
+      if (blockUnsupportedServerMutation(t('mill_tank_transfer_title'))) return;
       const isEn = state.currentLang !== 'ar';
       const src = document.getElementById('tank-source-select').value;
       const dst = document.getElementById('tank-target-select').value;
@@ -26967,6 +27170,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function submitFarmerInputsRequest() {
+      if (blockUnsupportedServerMutation(t('farmer_req_inputs_title'))) return;
       const isEn = state.currentLang !== 'ar';
       const item = document.getElementById('farmer-req-item-select').value;
       const qty = parseInt(document.getElementById('farmer-req-qty').value, 10) || 20;
@@ -27004,6 +27208,7 @@ function setMarketplaceViewMode(mode) {
     }
 
     function submitFarmerCustomTask() {
+      if (blockUnsupportedServerMutation(t('farmer_add_task_title'))) return;
       const isEn = state.currentLang !== 'ar';
       const title = document.getElementById('farmer-task-title-input').value.trim();
       const wage = parseInt(document.getElementById('farmer-task-wage-input').value, 10) || 350000;

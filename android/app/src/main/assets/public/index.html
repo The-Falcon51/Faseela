@@ -782,6 +782,12 @@
 
   <!-- ================= NAVBAR ================= -->
   <header id="main-app-header" class="sticky top-0 z-40 bg-white/95 dark:bg-stone-950/95 backdrop-blur-xl border-b border-stone-200/80 dark:border-stone-800 shadow-xs transition-all">
+    <div id="platform-beta-banner" class="bg-amber-100 border-b border-amber-300 text-amber-950 px-3 py-1.5 text-[11px] sm:text-xs">
+      <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center font-semibold leading-snug">
+        <span class="bg-amber-800 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0" data-i18n="beta_badge">نسخة تجريبية</span>
+        <span data-i18n="beta_banner_text">تنبيه: المنصة حالياً في مرحلة التطوير والاختبار التجريبي — لا يُمثّل المحتوى عرضاً تجارياً نهائياً بعد.</span>
+      </div>
+    </div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-20 gap-2 sm:gap-4">
         
@@ -791,7 +797,10 @@
             <img src="images/faseela-olive-tree-logo.svg" alt="فسيلة" class="w-full h-full object-cover">
           </div>
           <div>
-            <span class="text-xl sm:text-2xl font-black text-olive-950 dark:text-white tracking-tight leading-none block" data-i18n="brand_title">فَسِيلَة</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xl sm:text-2xl font-black text-olive-950 dark:text-white tracking-tight leading-none" data-i18n="brand_title">فَسِيلَة</span>
+              <span class="bg-amber-100 text-amber-950 border border-amber-300 text-[9px] font-black px-1.5 py-0.5 rounded-md leading-none" data-i18n="beta_badge">نسخة تجريبية</span>
+            </div>
             <span class="hidden text-[10px] sm:text-[11px] font-semibold text-olive-700/90 dark:text-olive-400 tracking-wide mt-0.5 sm:block" data-i18n="brand_subtitle">المنصة التشاركية لزيتون سوريا</span>
           </div>
         </div>
@@ -1244,6 +1253,9 @@
             </button>
             <button type="button" data-click="switchCalendarCrop('walnut')" id="cal-btn-walnut" class="cal-crop-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 cursor-pointer">
               <i data-lucide="tree-deciduous" class="w-4 h-4" aria-hidden="true"></i> <span data-i18n="crop_name_walnut">جوز بردى البلدي المعمر</span>
+            </button>
+            <button type="button" data-click="switchCalendarCrop('date')" id="cal-btn-date" class="cal-crop-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 cursor-pointer">
+              <i data-lucide="palmtree" class="w-4 h-4" aria-hidden="true"></i> <span data-i18n="crop_name_date">نخيل التمر</span>
             </button>
           </div>
 
@@ -2035,6 +2047,10 @@
           <span data-i18n="crop_tab_pomegranate">رمان حوران العصيري</span>
           <span class="bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 text-[10px] font-black px-1.5 py-0.5 rounded-full">1</span>
         </button>
+        <button type="button" data-click="setCropCategoryFilter('date')" id="btn-crop-date" class="crop-cat-btn bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-red-50 border border-stone-200 dark:border-stone-700 px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer">
+          <span class="text-base">🌴</span>
+          <span data-i18n="crop_tab_date">نخيل التمر</span>
+        </button>
       </div>
 
       <!-- Smart Search Bar -->
@@ -2065,6 +2081,10 @@
               <option value="all" data-i18n="filter_land_all">كافة الخيارات</option>
               <option value="with_land" data-i18n="filter_land_with">شجرة + 5 م² أرض طابو</option>
             </select>
+          </div>
+          <div id="filter-country-wrap" class="hidden">
+            <label for="filter-country" class="block text-xs font-bold text-stone-700 mb-1.5" data-i18n="filter_country_lbl">البلد</label>
+            <select id="filter-country" data-change="applyFilters()" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600"></select>
           </div>
           <div>
             <label for="filter-region" class="block text-xs font-bold text-stone-700 mb-1.5" data-i18n="filter_region_lbl">المحافظة / المنطقة</label>
@@ -5467,6 +5487,7 @@
             <i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="fqr_submit">إرسال التقرير</span>
           </button>
         </section>
+        <section id="farmer-harvest" class="hidden bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 p-5 space-y-4" aria-label="Harvest"></section>
 
         <section id="farmer-profile-card" class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 p-5 space-y-4" aria-labelledby="fp-title">
           <div>
@@ -7502,12 +7523,12 @@
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" data-click="bulkApprovePendingFinances()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-black text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer">
+              <button type="button" data-click="bulkApprovePendingFinances()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl font-black text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer">
                 <i data-lucide="check-check" class="w-4 h-4 text-emerald-200"></i>
                 <span data-i18n="fndr_btn_bulk_approve">اعتماد جميع الطلبات المعلقة</span>
               </button>
               <button type="button" data-click="exportFinancialLedgerCSV()" class="bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 text-stone-800 dark:text-stone-200 px-3 py-2 rounded-xl font-bold text-xs transition-all flex items-center gap-1 cursor-pointer">
-                <i data-lucide="download" class="w-3.5 h-3.5 text-purple-600"></i>
+                <i data-lucide="download" class="w-3.5 h-3.5 text-purple-700 dark:text-purple-300"></i>
                 <span data-i18n="fndr_btn_export_csv">تصدير (CSV)</span>
               </button>
             </div>
@@ -7516,24 +7537,24 @@
           <!-- Financial Statistics & KPI Radar Strip -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
             <div class="bg-stone-50 dark:bg-stone-800/80 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-700 space-y-1">
-              <span class="text-stone-400 block text-[10.5px]" data-i18n="fndr_stat_pending_total">إجمالي المعلق:</span>
-              <div class="text-lg font-black text-amber-600 dark:text-amber-400" id="fndr-fin-stat-pending-amount">2,880,000 ل.س</div>
-              <span class="text-[10px] text-stone-500 block font-normal" id="fndr-fin-stat-pending-count">3 طلبات بانتظار الاعتماد</span>
+              <span class="text-stone-600 dark:text-stone-300 block text-[10.5px]" data-i18n="fndr_stat_pending_total">إجمالي المعلق:</span>
+              <div class="text-lg font-black text-amber-700 dark:text-amber-300" id="fndr-fin-stat-pending-amount">2,880,000 ل.س</div>
+              <span class="text-[10px] text-stone-600 dark:text-stone-300 block font-normal" id="fndr-fin-stat-pending-count">3 طلبات بانتظار الاعتماد</span>
             </div>
             <div class="bg-stone-50 dark:bg-stone-800/80 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-700 space-y-1">
-              <span class="text-stone-400 block text-[10.5px]" data-i18n="fndr_stat_approved_total">المصروف المعتمد:</span>
-              <div class="text-lg font-black text-emerald-600 dark:text-emerald-400" id="fndr-fin-stat-approved-amount">$4,250.00</div>
-              <span class="text-[10px] text-stone-500 block font-normal" data-i18n="fndr_stat_processed_ok">تمت معالجتها بنجاح</span>
+              <span class="text-stone-600 dark:text-stone-300 block text-[10.5px]" data-i18n="fndr_stat_approved_total">المصروف المعتمد:</span>
+              <div class="text-lg font-black text-emerald-700 dark:text-emerald-300" id="fndr-fin-stat-approved-amount">$4,250.00</div>
+              <span class="text-[10px] text-stone-600 dark:text-stone-300 block font-normal" data-i18n="fndr_stat_processed_ok">تمت معالجتها بنجاح</span>
             </div>
             <div class="bg-stone-50 dark:bg-stone-800/80 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-700 space-y-1">
-              <span class="text-stone-400 block text-[10.5px]" data-i18n="fndr_stat_max_tx">سقف الدفعة الواحدة:</span>
-              <div class="text-lg font-black text-purple-600 dark:text-purple-400">$5,000.00</div>
-              <span class="text-[10px] text-stone-500 block font-normal" data-i18n="fndr_stat_safe_transfer_desc">بروتوكول التحويل الآمن</span>
+              <span class="text-stone-600 dark:text-stone-300 block text-[10.5px]" data-i18n="fndr_stat_max_tx">سقف الدفعة الواحدة:</span>
+              <div class="text-lg font-black text-purple-800 dark:text-purple-300">$5,000.00</div>
+              <span class="text-[10px] text-stone-600 dark:text-stone-300 block font-normal" data-i18n="fndr_stat_safe_transfer_desc">بروتوكول التحويل الآمن</span>
             </div>
             <div class="bg-stone-50 dark:bg-stone-800/80 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-700 space-y-1">
-              <span class="text-stone-400 block text-[10.5px]" data-i18n="fndr_stat_speed">سرعة المعالجة:</span>
-              <div class="text-lg font-black text-blue-600 dark:text-blue-400">&lt; 15 دقيقة</div>
-              <span class="text-[10px] text-stone-500 block font-normal" data-i18n="fndr_stat_channels_desc">عبر سيريتل / الهرم / بنك</span>
+              <span class="text-stone-600 dark:text-stone-300 block text-[10.5px]" data-i18n="fndr_stat_speed">سرعة المعالجة:</span>
+              <div class="text-lg font-black text-blue-800 dark:text-blue-300">&lt; 15 دقيقة</div>
+              <span class="text-[10px] text-stone-600 dark:text-stone-300 block font-normal" data-i18n="fndr_stat_channels_desc">عبر سيريتل / الهرم / بنك</span>
             </div>
           </div>
 
@@ -8748,7 +8769,7 @@
             <label class="flex items-center gap-3 p-3 rounded-xl border border-stone-200 hover:border-olive-500 cursor-pointer bg-stone-50">
               <input type="radio" name="pay-method" value="local_syria" checked data-change="togglePayFields('local')" class="text-olive-700 focus:ring-olive-600">
               <div class="flex-grow">
-                <span class="font-bold block text-stone-900" data-i18n="pay_method_local_title">تحويل محلي داخل سوريا (سيريتل كاش / بيمو / الهرم)</span>
+                <span class="font-bold block text-stone-900" data-i18n="pay_method_local_title">تحويل محلي داخل سوريا (وفق الحسابات المعتمدة في الطلب)</span>
                 <span class="text-stone-500 text-[11px]" data-i18n="pay_method_local_sub">دفع فوري مع إمكانية نسخ الحساب ورفع إشعار التحويل</span>
               </div>
               <i data-lucide="smartphone" class="w-5 h-5 text-stone-600"></i>
@@ -9209,9 +9230,9 @@
           <h4 class="text-white text-sm font-bold mb-3" data-i18n="footer_payment_title">طرق الدفع والتسوية</h4>
           <ul class="space-y-2 text-xs text-stone-400">
             <li class="flex items-center gap-1.5" data-i18n="footer_pay_cards_soon">• بطاقات ائتمان دولية (قريباً)</li>
-            <li class="flex items-center gap-1.5" data-i18n="footer_pay_cash">• سيريتل كاش / MTN كاش</li>
-            <li class="flex items-center gap-1.5" data-i18n="footer_pay_bank">• تحويلات بنكية (بنك بيمو / البركة)</li>
-            <li class="flex items-center gap-1.5" data-i18n="footer_pay_exchange">• شركة الهرم / الفؤاد للصرافة</li>
+            <li class="flex items-center gap-1.5" data-i18n="footer_pay_cash">• محافظ الدفع المحلية المعتمدة</li>
+            <li class="flex items-center gap-1.5" data-i18n="footer_pay_bank">• تحويل مصرفي إلى الحسابات المعلنة</li>
+            <li class="flex items-center gap-1.5" data-i18n="footer_pay_exchange">• مكاتب الحوالات المعتمدة مع إرفاق الإيصال</li>
           </ul>
         </div>
         <div>
