@@ -56,10 +56,9 @@ fi
 CURRENT="5 iOS-Projekt"; step "$CURRENT"
 if ! command -v xcodebuild >/dev/null; then
   echo "Xcode fehlt – iOS übersprungen. Xcode aus dem App Store installieren und dieses Skript erneut starten."
-elif ! command -v pod >/dev/null; then
-  echo "CocoaPods fehlt – iOS übersprungen. Installation: brew install cocoapods  (danach Skript erneut starten)."
 else
-  if [ ! -f ios/App/Podfile ]; then
+  # Capacitor 8 project with Swift Package Manager (no CocoaPods). Only an older or incomplete folder is rebuilt.
+  if [ ! -f ios/App/CapApp-SPM/Package.swift ]; then
     ICON_BACKUP=""
     if [ -d ios ]; then
       old="ios-alt-$(date +%Y%m%d-%H%M%S)"
@@ -80,7 +79,7 @@ else
   setkey NSCameraUsageDescription "Fotos von Zahlungsbelegen und Feldberichten · Photos of payment receipts and field reports · تصوير إشعارات الدفع والتقارير الميدانية"
   setkey NSLocationWhenInUseUsageDescription "GPS-Position eines Feldberichts · GPS position of a field report · موقع التقرير الميداني"
   /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST"
-  echo "iOS-Projekt bereit: ios/App/App.xcworkspace (in Xcode öffnen, Team wählen, auf Gerät starten)."
+  echo "iOS-Projekt bereit: ios/App/App.xcodeproj (in Xcode 26 öffnen, Team wählen, auf Gerät starten)."
 fi
 
 step "Fertig"
