@@ -49,9 +49,24 @@ jobs:
       - run: npm ci
       - run: npm --prefix functions ci
       - name: Secret scan (blocking)
+        # Push and pull_request scan the commits of that event. A manual run (workflow_dispatch) would make the action
+        # scan the whole history, where already reviewed findings from before the scan existed live; see the next step.
+        if: github.event_name != 'workflow_dispatch'
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Secret scan of the checked-out tree (blocking, manual runs)
+        # Manual runs (including the live deploy) scan exactly the files that get built and deployed.
+        # Pinned release, verified against the published SHA-256 before it is executed.
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITLEAKS_VERSION: 8.24.3
+          GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir . --redact --no-banner --exit-code 1
       - name: Build web assets
         run: npm run build:web
       - name: Sync + guards (CSP, self-hosting, inline handlers, secrets, claims)
