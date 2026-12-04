@@ -309,14 +309,20 @@ try {
     assert.deepEqual(await dlg('Hof').locator('option').evaluateAll((o) => o.map((x) => x.value)), ['', 'farm_01'], 'only farms of the tree country are offered');
     assert.equal(await dlg('Hof').inputValue(), 'farm_01');
     await dlg('Region (Arabisch)').fill('حمص'); await dlg('Region (Englisch)').fill('Homs');
+    // Fewer shares than already sold (4) is named in the form, before anything is sent.
     await dlg('Anzahl Anteile').fill('3'); await page.click('#dialog-ok');
-    await page.waitForFunction(() => /in diesem Zustand nicht möglich/.test(document.getElementById('dialog-error').textContent));
+    assert.match(await page.textContent('#dialog-error'), /Anzahl Anteile muss zwischen 4 und 10\.000 liegen/);
     assert.equal(await page.evaluate(() => document.getElementById('dialog').open), true, 'a refused save keeps the dialog open');
-    await dlg('Ölmühle (Kennung, leer = keine)').fill('mill 2!'); await dlg('Anzahl Anteile').fill('6'); await dlg('Preis je Anteil (USD)').fill('40,50'); await page.click('#dialog-ok');
-    assert.match(await page.textContent('#dialog-error'), /Ölmühle: Die Kennung/);
-    await dlg('Ölmühle (Kennung, leer = keine)').fill('mill_02'); await page.click('#dialog-ok');
+    await dlg('Anzahl Anteile').fill('20000'); await page.click('#dialog-ok');
+    assert.match(await page.textContent('#dialog-error'), /Anzahl Anteile muss zwischen 4 und 10\.000 liegen/, 'the server maximum is checked in the form');
+    await dlg('Preis je Anteil (USD)').fill('40,505'); await dlg('Anzahl Anteile').fill('6'); await page.click('#dialog-ok');
+    assert.match(await page.textContent('#dialog-error'), /höchstens 2 Nachkommastellen/);
+    assert.equal((await calls(page, 'adminUpdateTree')).length, 0, 'nothing is sent while a field is out of range');
+    // The mill is picked from the registered mills, not typed.
+    assert.deepEqual(await dlg('Ölmühle').locator('option').evaluateAll((o) => o.map((x) => x.value)), ['', 'mill_01']);
+    await dlg('Ölmühle').selectOption('mill_01'); await dlg('Preis je Anteil (USD)').fill('40,50'); await page.click('#dialog-ok');
     await page.waitForFunction(() => !document.getElementById('dialog').open);
-    assert.deepEqual(await calls(page, 'adminSetTreeMill'), [{ treeId: 'tree_01', millId: 'mill_02' }]);
+    assert.deepEqual(await calls(page, 'adminSetTreeMill'), [{ treeId: 'tree_01', millId: 'mill_01' }]);
     assert.deepEqual((await calls(page, 'adminUpdateTree')).slice(-1)[0], { region: 'حمص', regionEn: 'Homs', totalShares: 6, pricePerShareMinor: 4050, treeId: 'tree_01' }, 'only changed fields are sent, price in minor units');
     await page.waitForFunction(() => document.getElementById('view').getAttribute('aria-busy') === 'false');
     await page.getByRole('button', { name: 'Neuer Baum' }).click();
