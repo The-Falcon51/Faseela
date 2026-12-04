@@ -2,7 +2,8 @@
 //   1. a visitor sees listed products as text, an openly shown fee line, and cannot order without signing in,
 //   2. a customer orders: one farm per basket, server quote, address check, changed price, payment and cancel,
 //   3. a farm account submits a product, keeps the stock and sees orders without customer data,
-//   4. the tab stays away when there is nothing behind it; German texts; axe in light and dark.
+//   4. the tab stays away when there is nothing behind it; German texts; axe in light and dark,
+//   6. harvest pre-orders: campaign card with progress, a pre-order travels alone, the farm's offer list and form.
 // Run: node tests/e2e/shop.e2e.mjs   (CHR=/path/to/chrome to use a preinstalled Chromium)
 import { chromium } from 'playwright';
 import { hermetic } from './hermetic.mjs';
@@ -55,6 +56,15 @@ window.FaseelaFirebase = window.FaseelaBackend = {
     balances: [{ currency: 'EUR', amountMinor: 1700 }] }] : [] } }),
   farmerUpsertProduct: async (p) => { S.calls.push(['farmerUpsertProduct', p]); if (p.name === 'خطأ') throw fail('invalid-argument'); return { data: { productId: 'new', status: 'pending_review' } }; },
   farmerSetProductStock: async (p) => { S.calls.push(['farmerSetProductStock', p]); return { data: p }; },
+  harvestOffersPublic: async () => ({ data: q.get('presale') === '1' ? [{ productId: 'h1', farmId: 'farm_a', crop: 'olive', seasonYear: 2027, category: 'oil', name: 'زيت الموسم',
+    nameEn: ${JSON.stringify(XSS)} + ' harvest', description: '', descriptionEn: 'From the autumn harvest', unit: '1 l', priceMinor: 1000, currency: 'EUR', quotaUnits: 10, minUnits: 6,
+    reservedUnits: 4, soldUnits: 3, saleFrom: '2026-12-01', saleUntil: '2026-12-31', deliveryFrom: '2027-01-15', deliveryUntil: '2027-02-15', status: 'listed',
+    farmName: 'مزرعة أ', farmNameEn: 'Farm A', countryCode: 'SY' }] : [] }),
+  farmHarvestOffers: async () => ({ data: role === 'farmer' && q.get('presale') === '1' ? [{ productId: 'own2', farmId: 'farm_a', crop: 'date', seasonYear: 2027, category: 'dates',
+    name: 'تمر الموسم', nameEn: 'Season dates', description: '', descriptionEn: '', unit: '1 kg', priceMinor: 900, currency: 'EUR', quotaUnits: 20, minUnits: 10, reservedUnits: 0, soldUnits: 0,
+    estimatedUnits: 50, evidenceNote: '40 palms', saleFrom: '2027-01-01', saleUntil: '2027-02-01', deliveryFrom: '2027-09-01', deliveryUntil: '2027-10-01', status: 'draft',
+    reviewNote: 'Add photos', approvals: 0, netMinor: 0, heldMinor: 0 }] : [] }),
+  farmerUpsertHarvestOffer: async (p) => { S.calls.push(['farmerUpsertHarvestOffer', p]); return { data: { productId: 'newh', status: 'review' } }; },
   watchMyInvestments: watch([]), watchMyShares: watch([]), watchMyTransactions: watch([]), watchMyOilAllocations: watch([]), watchMyOilRequests: watch([]),
   watchMyRoleApplication: (cb) => { setTimeout(() => cb(null), 30); return () => {}; }, watchMyFarmerUpdates: watch([]), watchMyPressingBatches: watch([]),
   myGifts: async () => ({ data: { given: [], received: [] } }), myReferralCode: async () => ({ data: { code: 'QATEST23', rewarded: 0, pending: 0, creditsMl: 0, creditsRedeemedMl: 0 } }),
@@ -277,6 +287,56 @@ try {
     assert.equal(await page.$('#shop-grid'), null, 'no products to order while closed');
     assert.equal(await page.$('#shop-basket'), null);
     assert.equal(!!(await page.$('[data-own-product="own1"]')), true, 'the farm can keep preparing its products');
+    await ctx.close();
+  }
+
+  // ---- 6. harvest pre-orders --------------------------------------------------------------------------------
+  {
+    const { ctx, page, errors } = await open('?presale=1');
+    await toShop(page);
+    await page.waitForSelector('[data-presale="h1"]');
+    const card = await page.textContent('[data-presale="h1"]');
+    assert.match(card, /Pre-order · harvest 2027[\s\S]*Olives · Farm: Farm A[\s\S]*3 of 6 units needed are paid[\s\S]*4 of 10 units reserved/);
+    assert.match(card, /Orders until 31 Dec 2026 · Delivery between 15 Jan 2027 and 15 Feb 2027/);
+    assert.match(await page.textContent('#shop-presales'), /every payment is refunded in full/);
+    assert.equal(await page.evaluate(() => window.__xss === undefined && !document.querySelector('#shop-presales img')), true, 'campaign names render as text');
+    assert.equal(await page.$eval('[data-presale="h1"] [role=progressbar]', (n) => n.getAttribute('aria-valuenow')), '3');
+    await page.click('[data-presale="h1"] button');
+    assert.match(await page.textContent('#shop-basket'), /1 × .*harvest \(1 l\)/);
+    await page.click('[data-product="p2"] button');
+    assert.equal(await page.$$eval('#shop-basket li', (n) => n.length), 1, 'a pre-order travels alone');
+    await axe(page, 'presale/light');
+    assert.deepEqual(errors, [], 'no page errors (presale visitor)');
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errors } = await open('?mockRole=farmer&presale=1');
+    await page.waitForFunction(() => state.currentUser && state.serverMode, null, { timeout: 20000 });
+    await toShop(page);
+    await page.waitForSelector('[data-own-offer="own2"]');
+    assert.match(await page.textContent('[data-own-offer="own2"]'), /Season dates[\s\S]*Needs changes[\s\S]*Dates 2027[\s\S]*Note: Add photos/);
+    assert.equal(await page.$('[data-own-product="own2"]'), null, 'a pre-order is not offered as an ordinary product with stock controls');
+    await page.getByRole('button', { name: 'New harvest pre-order' }).click();
+    await page.click('#shop-offer-form button[type=submit]');
+    assert.match(await page.textContent('#shop-offer-form [role=alert]'), /fill in every field/);
+    const form = page.locator('#shop-offer-form');
+    await form.getByLabel('Name (Arabic)').fill('زيت الخريف'); await form.getByLabel('Name (English)').fill('Autumn oil');
+    await form.getByLabel('Unit, e.g. 500 ml bottle').fill('1 l'); await form.getByLabel('Price per unit').fill('12');
+    await form.getByLabel('Expected harvest (units)').fill('40'); await form.getByLabel('Units offered in advance (at most half)').fill('30');
+    await form.getByLabel('Minimum units for the campaign to go ahead').fill('8');
+    await form.getByLabel('Sale starts').fill('2027-08-01'); await form.getByLabel('Sale ends').fill('2027-09-15');
+    await form.getByLabel('Delivery from').fill('2027-11-01'); await form.getByLabel('Delivery until').fill('2027-12-15');
+    await form.getByLabel('How was the harvest estimated? (trees, last seasons, photos)').fill('120 trees, 2025: 90 l, 2026: 110 l');
+    await page.click('#shop-offer-form button[type=submit]');
+    assert.deepEqual(await calls(page, 'farmerUpsertHarvestOffer'), [], 'more than half of the estimate is not sent');
+    await form.getByLabel('Units offered in advance (at most half)').fill('20');
+    await axe(page, 'farmer-offer/light');
+    await page.click('#shop-offer-form button[type=submit]');
+    await page.waitForFunction(() => !document.getElementById('shop-offer-form'));
+    assert.deepEqual(await calls(page, 'farmerUpsertHarvestOffer'), [{ farmId: 'farm_a', crop: 'olive', category: 'oil', seasonYear: new Date().getUTCFullYear(), name: 'زيت الخريف', nameEn: 'Autumn oil',
+      description: '', descriptionEn: '', unit: '1 l', priceMinor: 1200, currency: 'EUR', estimatedUnits: 40, quotaUnits: 20, minUnits: 8,
+      saleFrom: '2027-08-01', saleUntil: '2027-09-15', deliveryFrom: '2027-11-01', deliveryUntil: '2027-12-15', evidenceNote: '120 trees, 2025: 90 l, 2026: 110 l' }]);
+    assert.deepEqual(errors, [], 'no page errors (presale farmer)');
     await ctx.close();
   }
 

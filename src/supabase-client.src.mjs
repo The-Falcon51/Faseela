@@ -918,6 +918,13 @@ const orderPayer = callable('order_payer');
 const refundOrder = callable('refund_order');
 const recordFarmPayout = callable('record_farm_payout');
 const adminSetShopOpen = callable('admin_set_shop_open');
+// Harvest pre-orders (20261204000100_harvest_presale.sql): open campaigns are public, the rest is role-checked server-side.
+const harvestOffersPublic = callableNoArg('harvest_offers_public');
+const farmerUpsertHarvestOffer = callable('farmer_upsert_harvest_offer');
+const farmHarvestOffers = callableNoArg('farm_harvest_offers');
+const adminListHarvestOffers = callableNoArg('admin_list_harvest_offers');
+const adminReviewHarvestOffer = callable('admin_review_harvest_offer');
+const adminSetHarvestOfferDelivered = callable('admin_set_harvest_offer_delivered');
 
 /**
  * The shop: products an admin listed, of farms that are listed, plus the destinations each origin country ships to.
@@ -1104,6 +1111,12 @@ const api = Object.freeze({
   refundOrder,
   recordFarmPayout,
   adminSetShopOpen,
+  harvestOffersPublic,
+  farmerUpsertHarvestOffer,
+  farmHarvestOffers,
+  adminListHarvestOffers,
+  adminReviewHarvestOffer,
+  adminSetHarvestOfferDelivered,
   mfaStatus,
   mfaEnroll,
   mfaVerify,
