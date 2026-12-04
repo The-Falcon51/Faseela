@@ -4,8 +4,8 @@ Reihenfolge einhalten: **A → B → C** gehören zusammen (Datenbank vor Web-Ap
 
 | # | Schritt | Wer | Dauer |
 |---|---|---|---|
-| A | Supabase-Auto-Deploy für `main` abschalten | Sie | 5 min |
-| B | 14 Live-Migrationen | Sie geben frei, Claude führt aus | 1 h Wartungsfenster |
+| A | ✅ Supabase-Auto-Deploy für `main` abschalten (erledigt 04.12.2026) | Sie | 5 min |
+| B | ✅ 14 Live-Migrationen (erledigt 04.12.2026, 01:57 UTC) | Claude | – |
 | C | Firebase-Zugang + Live-Deploy | Sie | 20 min |
 | D | Impressum: PLZ + Ort | Sie nennen die Daten, Claude ändert | 2 min |
 | E | Supabase-Redirect-URLs | Sie | 5 min |
