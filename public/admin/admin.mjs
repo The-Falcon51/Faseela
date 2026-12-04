@@ -94,11 +94,24 @@ function el(tag, props = {}, children = []) {
 }
 const fmtDate = (ms) => Number.isFinite(ms) ? new Date(ms).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '–';
 const fmtMoney = (major) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'USD' }).format(Number(major) || 0);
+// Field names of the server's generic input checks ("Field x is invalid.") in words an admin recognises.
+const FIELD_LABEL = {
+  treeId: 'Kennung', name: 'Name (Arabisch)', nameEn: 'Name (Englisch)', region: 'Region (Arabisch)', regionEn: 'Region (Englisch)',
+  treeType: 'Sorte (Arabisch)', treeTypeEn: 'Sorte (Englisch)', totalShares: 'Anzahl Anteile (1 bis 10.000)',
+  pricePerShareMinor: 'Preis je Anteil (1 bis 1.000.000)', plantedYear: 'Pflanzjahr (1000 bis heute)', estimatedAnnualYieldKg: 'Ertrag pro Jahr (0 bis 5000 kg)',
+  landPriceMinor: 'Preis der Parzelle', landAreaSqm: 'Fläche der Parzelle', images: 'Bilder', millId: 'Ölmühle', farmId: 'Hof',
+  countryCode: 'Herkunftsland', cropCategory: 'Kultur', status: 'Status'
+};
+const FIELD_PROBLEM = { 'is invalid': 'ist ungültig', 'is out of range': 'liegt außerhalb des erlaubten Bereichs', 'is required': 'fehlt' };
 function errorText(error) {
   const code = String((error && error.code) || '');
   const message = String((error && error.message) || '');
   if (Object.hasOwn(MESSAGE_TEXT, message)) return MESSAGE_TEXT[message];
-  return ERROR_TEXT[code] || ERROR_TEXT[code.replace(/^auth\//, '')] || 'Das hat nicht funktioniert. Bitte erneut versuchen.';
+  const field = /^Field ([A-Za-z]+) (is invalid|is out of range|is required)\.$/.exec(message);
+  if (field && Object.hasOwn(FIELD_LABEL, field[1])) return `${FIELD_LABEL[field[1]]} ${FIELD_PROBLEM[field[2]]}. Bitte korrigieren.`;
+  // PostgREST: the called database function does not exist in this shape (web app and database out of step).
+  if (code === 'PGRST202') return 'Diese Funktion ist auf dem Server nicht verfügbar: Web-App und Datenbank passen nicht zusammen. Bitte den technischen Betreuer informieren.';
+  return ERROR_TEXT[code] || ERROR_TEXT[code.replace(/^auth\//, '')] || `Das hat nicht funktioniert${code ? ` (Code ${code.slice(0, 40)})` : ''}. Bitte erneut versuchen.`;
 }
 function logError(where, error) {
   console.error(`[faseela-admin] ${where}:`, (error && (error.code || error.message)) || error);
@@ -1451,16 +1464,22 @@ async function editTree(treeId) {
   let tree = null;
   let master = { countries: [], farms: [], mills: [] };
   try {
-    master = (await api().adminListMasterData()).data || master;
+    // Independent reads, fetched in parallel so the dialog opens quickly.
+    const [masterRes, treeRes, mill, crop, origin] = await Promise.all([
+      api().adminListMasterData(),
+      treeId ? api().adminGetTree({ treeId }) : null,
+      treeId ? api().adminGetTreeMill({ treeId }) : null,
+      treeId ? api().adminGetTreeCrop({ treeId }) : null,
+      treeId ? api().adminGetTreeOrigin({ treeId }) : null
+    ]);
+    master = (masterRes && masterRes.data) || master;
     if (treeId) {
-      ({ data: tree } = await api().adminGetTree({ treeId }));
-      const mill = await api().adminGetTreeMill({ treeId });
-      tree.millId = (mill.data && mill.data.millId) || '';
-      const crop = await api().adminGetTreeCrop({ treeId });
-      tree.cropCategory = (crop.data && crop.data.cropCategory) || 'olive';
-      const origin = await api().adminGetTreeOrigin({ treeId });
-      tree.countryCode = (origin.data && origin.data.countryCode) || 'SY';
-      tree.farmId = (origin.data && origin.data.farmId) || '';
+      tree = treeRes && treeRes.data;
+      if (!tree) throw Object.assign(new Error('Tree was not found.'), { code: 'not-found' });
+      tree.millId = (mill && mill.data && mill.data.millId) || '';
+      tree.cropCategory = (crop && crop.data && crop.data.cropCategory) || 'olive';
+      tree.countryCode = (origin && origin.data && origin.data.countryCode) || 'SY';
+      tree.farmId = (origin && origin.data && origin.data.farmId) || '';
     }
   } catch (error) {
     logError('tree load', error);
@@ -1469,6 +1488,7 @@ async function editTree(treeId) {
   }
   const countries = Array.isArray(master.countries) ? master.countries : [];
   const farms = Array.isArray(master.farms) ? master.farms : [];
+  const mills = Array.isArray(master.mills) ? master.mills : [];
   // The server refuses a parcel option while the land offer is off, so the form does not offer one then.
   const landOffered = master.landOfferEnabled === true || Boolean(tree && tree.hasLandOption);
   const text = (value, extra = {}) => el('input', { type: 'text', maxlength: 120, value: value || '', autocomplete: 'off', ...extra });
@@ -1499,17 +1519,24 @@ async function editTree(treeId) {
     yieldKg: number(tree && tree.estimatedAnnualYieldKg),
     landPrice: number(tree && tree.hasLandOption ? (Number(tree.landPriceMinor) / 100).toFixed(2) : ''),
     landArea: number(tree && tree.hasLandOption ? tree.landAreaSqm : ''),
-    millId: text(tree && tree.millId, { maxlength: 80, placeholder: 'mill_01' }),
+    // A pick list of the registered mills (the server checks the mill exists); a mill that is no longer listed stays selectable.
+    millId: el('select', {}, [el('option', { value: '', text: '— keine Ölmühle —' }),
+      ...mills.map((m) => el('option', { value: m.millId, text: `${m.nameEn || m.name || m.millId} (${m.millId})${m.status === 'unlisted' ? ' – ausgeblendet' : ''}`, selected: m.millId === (tree && tree.millId) })),
+      ...(tree && tree.millId && !mills.some((m) => m.millId === tree.millId) ? [el('option', { value: tree.millId, text: tree.millId, selected: true })] : [])]),
     crop: el('select', { disabled: cropLocked }, TREE_CROPS.map(([value, label]) => el('option', { value, text: label, selected: value === currentCrop }))),
     images: el('textarea', { rows: 3, class: 'mono', text: ((tree && tree.images) || ['images/olive_branches_macro.webp']).join('\n') })
   };
   const landFields = el('div', { class: 'form-grid', hidden: !(tree && tree.hasLandOption) }, [field('Preis der Parzelle (USD)', f.landPrice), field('Fläche der Parzelle (m²)', f.landArea)]);
   hasLand.addEventListener('change', () => { landFields.hidden = !hasLand.checked; });
-  const readNumber = (control, label, { integer = false, optional = false, min = 0 } = {}) => {
-    const raw = control.value.trim().replace(',', '.');
+  // Same ranges as the server checks (admin_create_tree / admin_update_tree), so a slip is named before saving.
+  const readNumber = (control, label, { integer = false, optional = false, min = 0, max = Number.MAX_SAFE_INTEGER, decimals = 2 } = {}) => {
+    const raw = control.value.trim().replace(/\s/g, '').replace(',', '.');
     if (!raw) { if (optional) return undefined; throw userError(`${label} fehlt.`); }
+    if (!/^\d+(\.\d+)?$/.test(raw)) throw userError(`${label} ist keine gültige Zahl.`);
     const value = Number(raw);
-    if (!Number.isFinite(value) || value < min || (integer && !Number.isInteger(value))) throw userError(`${label} ist keine gültige Zahl.`);
+    if (!Number.isFinite(value) || (integer && !Number.isInteger(value))) throw userError(`${label} ist keine gültige ${integer ? 'ganze ' : ''}Zahl.`);
+    if ((raw.split('.')[1] || '').length > decimals) throw userError(`${label}: höchstens ${decimals} Nachkommastellen.`);
+    if (value < min || value > max) throw userError(`${label} muss zwischen ${fmtInt(min)} und ${fmtInt(max)} liegen.`);
     return value;
   };
   const readText = (control, label) => {
@@ -1529,19 +1556,20 @@ async function editTree(treeId) {
       name: readText(f.name, 'Name (Arabisch)'), nameEn: readText(f.nameEn, 'Name (Englisch)'),
       region: readText(f.region, 'Region (Arabisch)'), regionEn: readText(f.regionEn, 'Region (Englisch)'),
       treeType: readText(f.treeType, 'Sorte (Arabisch)'), treeTypeEn: readText(f.treeTypeEn, 'Sorte (Englisch)'),
-      totalShares: readNumber(f.totalShares, 'Anzahl Anteile', { integer: true, min: 1 }),
-      pricePerShareMinor: Math.round(readNumber(f.price, 'Preis je Anteil', { min: 1 }) * 100),
-      plantedYear: readNumber(f.plantedYear, 'Pflanzjahr', { integer: true, optional: true, min: 1000 }),
-      estimatedAnnualYieldKg: readNumber(f.yieldKg, 'Ertrag', { optional: true }),
+      totalShares: readNumber(f.totalShares, 'Anzahl Anteile', { integer: true, min: tree ? Math.max(1, Number(tree.soldShares) + Number(tree.reservedShares)) : 1, max: 10000 }),
+      pricePerShareMinor: Math.round(readNumber(f.price, 'Preis je Anteil', { min: 1, max: 1000000 }) * 100),
+      plantedYear: readNumber(f.plantedYear, 'Pflanzjahr', { integer: true, optional: true, min: 1000, max: new Date().getFullYear() }),
+      estimatedAnnualYieldKg: readNumber(f.yieldKg, 'Ertrag', { optional: true, max: 5000 }),
       images
     };
     if (hasLand.checked) {
-      payload.landPriceMinor = Math.round(readNumber(f.landPrice, 'Preis der Parzelle', { min: 1 }) * 100);
-      payload.landAreaSqm = readNumber(f.landArea, 'Fläche der Parzelle', { min: 1 });
+      payload.landPriceMinor = Math.round(readNumber(f.landPrice, 'Preis der Parzelle', { min: 1, max: 1000000 }) * 100);
+      payload.landAreaSqm = readNumber(f.landArea, 'Fläche der Parzelle', { min: 1, max: 100000 });
     }
     for (const key of Object.keys(payload)) if (payload[key] === undefined) delete payload[key];
     return payload;
   };
+  let createWarning = '';
   const ok = await openDialog({
     title: tree ? `Baum bearbeiten: ${tree.treeId}` : 'Neuer Baum', confirmLabel: tree ? 'Änderungen speichern' : 'Baum anlegen',
     build: (body) => {
@@ -1558,7 +1586,7 @@ async function editTree(treeId) {
           field('Pflanzjahr (optional)', f.plantedYear), field('Ertrag pro Jahr in kg (optional)', f.yieldKg)
         ]),
         field('Bilder (ein Pfad je Zeile)', f.images),
-        tree ? field('Ölmühle (Kennung, leer = keine)', f.millId) : null,
+        tree ? field('Ölmühle', f.millId) : null,
         landOffered ? el('label', { class: 'row' }, [hasLand, el('span', { text: tree ? 'Mit Parzellen-Option (nach dem Anlegen nicht änderbar)' : 'Mit Parzellen-Option' })]) : null,
         landOffered ? landFields : null
       );
@@ -1570,10 +1598,18 @@ async function editTree(treeId) {
         if (!/^[a-z0-9_]{3,40}$/.test(id)) throw userError('Kennung: 3 bis 40 Zeichen, nur Kleinbuchstaben, Ziffern und _.');
         const crop = cropValue();
         await api().adminCreateTree({ ...payload, treeId: id, hasLandOption: hasLand.checked });
-        // New trees are stored as olive; any other crop is set in a second, separately audited step.
-        if (crop !== 'olive') await api().adminSetTreeCrop({ treeId: id, cropCategory: crop });
+        // The tree exists from here on. Crop and origin are separate, separately audited steps; if one fails the dialog
+        // still closes (saving again would only hit "already exists") and the admin finishes it under "Bearbeiten".
+        const followUps = [];
+        // New trees are stored as olive; any other crop is set in a second step.
+        if (crop !== 'olive') followUps.push(['Kultur', () => api().adminSetTreeCrop({ treeId: id, cropCategory: crop })]);
         // Likewise the origin: a new tree is stored for Syria without a farm.
-        if (countrySelect.value && (countrySelect.value !== 'SY' || farmSelect.value)) await api().adminSetTreeOrigin({ treeId: id, countryCode: countrySelect.value, farmId: farmSelect.value || null });
+        if (countrySelect.value && (countrySelect.value !== 'SY' || farmSelect.value)) followUps.push(['Herkunft/Hof', () => api().adminSetTreeOrigin({ treeId: id, countryCode: countrySelect.value, farmId: farmSelect.value || null })]);
+        const missed = [];
+        for (const [label, run] of followUps) {
+          try { await run(); } catch (error) { logError(`tree create ${label}`, error); missed.push(`${label}: ${errorText(error)}`); }
+        }
+        if (missed.length) createWarning = `Baum ${id} angelegt (ausgeblendet), aber nicht alles gespeichert – bitte unter „Bearbeiten" nachholen. ${missed.join(' ')}`;
         return;
       }
       // Send only what changed, so the audit log names the real change.
@@ -1581,8 +1617,8 @@ async function editTree(treeId) {
       for (const [key, value] of Object.entries(payload)) {
         if (value !== undefined && JSON.stringify(value) !== JSON.stringify(tree[key])) changed[key] = value;
       }
-      const millId = f.millId.value.trim();
-      if (millId && !/^[A-Za-z0-9_-]{1,80}$/.test(millId)) throw userError('Ölmühle: Die Kennung darf nur Buchstaben, Ziffern, _ und - enthalten.');
+      const millId = f.millId.value;
+      if (millId && !/^[A-Za-z0-9_-]{1,80}$/.test(millId)) throw userError('Ölmühle: Bitte eine Mühle aus der Liste wählen.');
       const millChanged = millId !== (tree.millId || '');
       const crop = cropValue();
       const cropChanged = !cropLocked && crop !== currentCrop;
@@ -1594,7 +1630,7 @@ async function editTree(treeId) {
       if (millChanged) await api().adminSetTreeMill({ treeId: tree.treeId, millId: millId || null });
     }
   });
-  if (ok) { toast(tree ? 'Baum gespeichert.' : 'Baum angelegt (noch ausgeblendet).'); show('trees'); }
+  if (ok) { toast(createWarning || (tree ? 'Baum gespeichert.' : 'Baum angelegt (noch ausgeblendet).'), Boolean(createWarning)); show('trees'); }
 }
 
 const registerFilter = { treeId: '', offset: 0 };

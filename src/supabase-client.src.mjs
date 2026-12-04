@@ -887,8 +887,8 @@ const adminSetReadiness = callable('admin_set_readiness');
 const adminSetTreeMill = callable('admin_set_tree_mill');
 const adminGetTreeMill = callable('admin_get_tree_mill');
 const adminSetTreeCrop = callable('admin_set_tree_crop');
-const adminListMasterData = callable('admin_list_master_data');
-const staffSecurityState = callable('staff_security_state');
+const adminListMasterData = callableNoArg('admin_list_master_data');
+const staffSecurityState = callableNoArg('staff_security_state');
 const adminSetStaffMfa = callable('admin_set_staff_mfa');
 
 // ---- Marketplace (migration 50): farm products, orders, service fee ----
