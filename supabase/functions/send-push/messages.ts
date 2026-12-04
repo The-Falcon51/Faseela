@@ -31,6 +31,11 @@ const TEXTS: Record<string, PushText> = {
   farm_order_paid: { ar: "وصل طلب مدفوع جديد لمزرعتك.", en: "A new paid order arrived for your farm." },
   order_refunded: { ar: "أُلغي طلبك وسيُعاد المبلغ إليك.", en: "Your order was cancelled and will be refunded." },
   farm_payout: { ar: "تم تحويل رصيد إلى مزرعتك.", en: "A payout to your farm was made." },
+  harvest_offer_listed: { ar: "نُشر عرض الحصاد المسبق.", en: "Your harvest pre-order is live." },
+  harvest_offer_rejected: { ar: "عرض الحصاد يحتاج تعديلاً.", en: "Your harvest pre-order needs changes." },
+  harvest_offer_funded: { ar: "اكتمل الحد الأدنى للطلب المسبق.", en: "The harvest pre-order is confirmed." },
+  harvest_offer_failed: { ar: "لم يكتمل الطلب المسبق وسيُعاد المبلغ.", en: "The harvest pre-order did not go ahead. Payments are refunded." },
+  harvest_offer_delivered: { ar: "اكتملت تسوية الطلب المسبق.", en: "The harvest pre-order was settled." },
 };
 
 const FALLBACK: PushText = { ar: "لديك تحديث جديد على فسيلة.", en: "You have a new update on Faseela." };

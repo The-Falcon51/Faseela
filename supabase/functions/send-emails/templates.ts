@@ -380,6 +380,42 @@ export function render(template: string, p: Record<string, unknown>): Rendered {
         en: `We transferred <strong>${amount}</strong> to your farm. Transfer reference: ${escapeHtml(p.reference)}.`,
         cta: dash,
       };
+    // Harvest pre-orders (20261204000100_harvest_presale.sql). funded/failed go to the farm and to the buyers alike.
+    case "harvest_offer_listed":
+      return {
+        subject: "عرض الحصاد منشور · Your harvest pre-order is live",
+        ar: `وافق مراجعان على عرض الحصاد «${escapeHtml(p.name)}» وأصبح متاحاً للطلب المسبق حتى ${escapeHtml(p.saleUntil)}.`,
+        en: `Two reviewers approved your harvest pre-order "${escapeHtml(p.name)}". Customers can order it until ${escapeHtml(p.saleUntil)}.`,
+        cta: dash,
+      };
+    case "harvest_offer_rejected":
+      return {
+        subject: "عرض الحصاد يحتاج تعديلاً · Your harvest pre-order needs changes",
+        ar: `لم يُنشر عرض الحصاد «${escapeHtml(p.name)}» بعد.${note} عدّل العرض في التطبيق وأرسله للمراجعة من جديد.`,
+        en: `Your harvest pre-order "${escapeHtml(p.name)}" was not published yet.${note} Edit it in the app and send it for review again.`,
+        cta: dash,
+      };
+    case "harvest_offer_funded":
+      return {
+        subject: "اكتمل الحد الأدنى للطلب المسبق · The harvest pre-order is confirmed",
+        ar: `بلغ الطلب المسبق «${escapeHtml(p.name)}» حدّه الأدنى (${escapeHtml(p.soldUnits)} من ${escapeHtml(p.minUnits)} وحدة). التسليم مخطط بين ${escapeHtml(p.deliveryFrom)} و${escapeHtml(p.deliveryUntil)}.`,
+        en: `The harvest pre-order "${escapeHtml(p.name)}" reached its minimum (${escapeHtml(p.soldUnits)} of ${escapeHtml(p.minUnits)} units). Delivery is planned between ${escapeHtml(p.deliveryFrom)} and ${escapeHtml(p.deliveryUntil)}.`,
+        cta: dash,
+      };
+    case "harvest_offer_failed":
+      return {
+        subject: "لم يكتمل الطلب المسبق · The harvest pre-order did not go ahead",
+        ar: `لم يبلغ الطلب المسبق «${escapeHtml(p.name)}» حدّه الأدنى (${escapeHtml(p.soldUnits)} من ${escapeHtml(p.minUnits)} وحدة)، فلن يُسلَّم. تُعاد المبالغ المدفوعة كاملة بتحويل مصرفي.`,
+        en: `The harvest pre-order "${escapeHtml(p.name)}" did not reach its minimum (${escapeHtml(p.soldUnits)} of ${escapeHtml(p.minUnits)} units) and will not be delivered. Every payment is refunded in full by bank transfer.`,
+        cta: dash,
+      };
+    case "harvest_offer_delivered":
+      return {
+        subject: "اكتملت تسوية الطلب المسبق · Harvest pre-order settled",
+        ar: `تم تسليم كل طلبات الحصاد المسبق، وأصبح رصيدها المتبقي (الإجمالي ${amount}) قابلاً للتحويل إلى مزرعتك.`,
+        en: `Every order of the harvest pre-order was delivered. Its remaining credit (total ${amount}) can now be paid out to your farm.`,
+        cta: dash,
+      };
     default:
       throw new Error(`unknown template ${template}`);
   }
