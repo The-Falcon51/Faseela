@@ -1,7 +1,7 @@
 // Faseela service worker (review F-14): small app-shell precache, bounded image cache.
 // CACHE_VERSION and the ?v= of the code files below are written by scripts/version-assets.cjs on every build:
 // a cached file only ever answers for the build it belongs to, so page and code cannot drift apart.
-const CACHE_VERSION = 'b7d70cf41a851';
+const CACHE_VERSION = 'b8fe14a5d38de';
 const SHELL_CACHE = `faseela-shell-${CACHE_VERSION}`;
 const IMAGE_CACHE = `faseela-images-${CACHE_VERSION}`;
 const IMAGE_CACHE_LIMIT = 40;
@@ -9,17 +9,17 @@ const IMAGE_CACHE_LIMIT = 40;
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './app.js?v=7d70cf41a851',
-  './events.js?v=7d70cf41a851',
-  './assistant-knowledge.js?v=7d70cf41a851',
-  './shop.js?v=7d70cf41a851',
+  './app.js?v=8fe14a5d38de',
+  './events.js?v=8fe14a5d38de',
+  './assistant-knowledge.js?v=8fe14a5d38de',
+  './shop.js?v=8fe14a5d38de',
   './manifest.json',
-  './assets/tailwind.css?v=7d70cf41a851',
+  './assets/tailwind.css?v=8fe14a5d38de',
   './fonts/fonts.css',
   './fonts/cairo-arabic-wght-normal.woff2',
   './fonts/cairo-latin-wght-normal.woff2',
   './vendor/lucide.min.js',
-  './supabase-client.mjs?v=7d70cf41a851',
+  './supabase-client.mjs?v=8fe14a5d38de',
   './images/faseela-olive-tree-logo.svg',
   './images/icon-192.png'
 ];
