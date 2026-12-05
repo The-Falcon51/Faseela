@@ -3,6 +3,8 @@
 // Customers: browse the products an admin listed, fill a basket with products of ONE farm, see goods, the service
 // fee, shipping and the total as separate lines, order with a delivery address, pay by bank transfer and follow the
 // order. Farm accounts: submit products for review, keep the stock, see paid orders without any customer data.
+// Harvest pre-orders (20261204000100_harvest_presale.sql): open campaigns with their progress; a pre-order is ordered
+// on its own through the same checkout. Farms submit offers (quota, minimum, sale and delivery window) for review.
 //
 // All amounts come from the server: the basket shows an estimate with the same formula, the checkout shows the
 // server's quote, and the order itself is priced again on the server. Everything is rendered with textContent;
@@ -116,7 +118,41 @@
       shop_err_shop_closed: "The farm shop does not take orders yet.",
       shop_p_net: "You receive {net} per unit; {feeAmount} ({fee}) is the Faseela service fee.",
       shop_farm_orders: 'Paid orders for your farm',
-      shop_farm_no_orders: 'No paid orders yet.'
+      shop_farm_no_orders: 'No paid orders yet.',
+      shop_pre_title: 'Harvest pre-orders',
+      shop_pre_intro: 'Order part of a coming harvest before it is picked. If the minimum is not reached by the end of the sale, every payment is refunded in full. The farm receives 30 % of its share once the minimum is reached and the rest after delivery.',
+      shop_pre_badge: 'Pre-order · harvest {year}',
+      shop_pre_progress: '{sold} of {min} units needed are paid',
+      shop_pre_reserved: '{reserved} of {quota} units reserved',
+      shop_pre_until: 'Orders until {date}',
+      shop_pre_delivery: 'Delivery between {from} and {until}',
+      shop_pre_add: 'Pre-order',
+      shop_pre_alone: 'A pre-order is ordered on its own. Finish or empty your basket first.',
+      shop_crop_olive: 'Olives', shop_crop_pistachio: 'Pistachios', shop_crop_almond: 'Almonds',
+      shop_crop_pomegranate: 'Pomegranates', shop_crop_walnut: 'Walnuts', shop_crop_date: 'Dates',
+      shop_err_presale_closed: 'This pre-order is no longer open.',
+      shop_err_presale_single: 'A pre-order is ordered on its own, without other products.',
+      shop_ho_title: 'Harvest pre-orders',
+      shop_ho_none: 'No harvest pre-order yet.',
+      shop_ho_new: 'New harvest pre-order',
+      shop_ho_hint: 'Offer at most half of the expected harvest. Two Faseela reviewers check the estimate before customers can order. If the minimum is not reached, every customer is refunded.',
+      shop_ho_crop: 'Crop',
+      shop_ho_season: 'Harvest year',
+      shop_ho_estimated: 'Expected harvest (units)',
+      shop_ho_quota: 'Units offered in advance (at most half)',
+      shop_ho_min: 'Minimum units for the campaign to go ahead',
+      shop_ho_sale_from: 'Sale starts',
+      shop_ho_sale_until: 'Sale ends',
+      shop_ho_delivery_from: 'Delivery from',
+      shop_ho_delivery_until: 'Delivery until',
+      shop_ho_evidence: 'How was the harvest estimated? (trees, last seasons, photos)',
+      shop_ho_missing: 'Please fill in every field: at most half of the estimate, a minimum up to the quota, a sale that ends before delivery starts, and how the estimate was made.',
+      shop_ho_saved: 'Submitted. Two reviewers check the offer before it opens.',
+      shop_ho_progress: '{sold} paid · minimum {min} · quota {quota}',
+      shop_ho_held: 'Held until delivery: {amount}',
+      shop_ho_approvals: '{n} of 2 approvals',
+      shop_hs_draft: 'Needs changes', shop_hs_review: 'Being reviewed', shop_hs_listed: 'Open for orders',
+      shop_hs_funded: 'Minimum reached', shop_hs_failed: 'Minimum missed, refunds', shop_hs_delivered: 'Delivered and settled'
     },
     ar: {
       shop_tab: 'متجر المزارع',
@@ -223,7 +259,41 @@
       shop_err_shop_closed: "متجر المزارع لا يستقبل الطلبات بعد.",
       shop_p_net: "تحصل على {net} لكل وحدة؛ و{feeAmount} ({fee}) رسم خدمة فسيلة.",
       shop_farm_orders: 'الطلبات المدفوعة لمزرعتك',
-      shop_farm_no_orders: 'لا توجد طلبات مدفوعة بعد.'
+      shop_farm_no_orders: 'لا توجد طلبات مدفوعة بعد.',
+      shop_pre_title: 'الطلب المسبق من الحصاد',
+      shop_pre_intro: 'اطلب جزءاً من الحصاد القادم قبل قطافه. إن لم يُبلغ الحد الأدنى حتى نهاية البيع تُعاد كل المبالغ كاملة. تحصل المزرعة على 30 ٪ من حصتها عند بلوغ الحد الأدنى والباقي بعد التسليم.',
+      shop_pre_badge: 'طلب مسبق · حصاد {year}',
+      shop_pre_progress: 'دُفع {sold} من {min} وحدة مطلوبة',
+      shop_pre_reserved: 'حُجز {reserved} من {quota} وحدة',
+      shop_pre_until: 'الطلب حتى {date}',
+      shop_pre_delivery: 'التسليم بين {from} و{until}',
+      shop_pre_add: 'اطلب مسبقاً',
+      shop_pre_alone: 'الطلب المسبق يُطلب وحده. أكمل طلب السلة أو أفرغها أولاً.',
+      shop_crop_olive: 'زيتون', shop_crop_pistachio: 'فستق حلبي', shop_crop_almond: 'لوز',
+      shop_crop_pomegranate: 'رمان', shop_crop_walnut: 'جوز', shop_crop_date: 'تمور',
+      shop_err_presale_closed: 'هذا الطلب المسبق لم يعد مفتوحاً.',
+      shop_err_presale_single: 'الطلب المسبق يُطلب وحده دون منتجات أخرى.',
+      shop_ho_title: 'الطلب المسبق من الحصاد',
+      shop_ho_none: 'لا يوجد عرض حصاد مسبق بعد.',
+      shop_ho_new: 'عرض حصاد مسبق جديد',
+      shop_ho_hint: 'اعرض نصف الحصاد المتوقع على الأكثر. يراجع مراجعان من فسيلة التقدير قبل أن يتمكن الزبائن من الطلب. إن لم يُبلغ الحد الأدنى يُعاد المبلغ لكل زبون.',
+      shop_ho_crop: 'المحصول',
+      shop_ho_season: 'سنة الحصاد',
+      shop_ho_estimated: 'الحصاد المتوقع (وحدات)',
+      shop_ho_quota: 'الوحدات المعروضة مسبقاً (النصف على الأكثر)',
+      shop_ho_min: 'الحد الأدنى من الوحدات لتنفيذ الحملة',
+      shop_ho_sale_from: 'بداية البيع',
+      shop_ho_sale_until: 'نهاية البيع',
+      shop_ho_delivery_from: 'التسليم من',
+      shop_ho_delivery_until: 'التسليم حتى',
+      shop_ho_evidence: 'كيف قُدّر الحصاد؟ (عدد الأشجار، المواسم السابقة، صور)',
+      shop_ho_missing: 'يرجى ملء كل الحقول: نصف التقدير على الأكثر، حد أدنى لا يتجاوز الكمية المعروضة، بيع ينتهي قبل بداية التسليم، وطريقة التقدير.',
+      shop_ho_saved: 'تم الإرسال. يراجع مراجعان العرض قبل فتحه.',
+      shop_ho_progress: 'مدفوع {sold} · الحد الأدنى {min} · المعروض {quota}',
+      shop_ho_held: 'محتجز حتى التسليم: {amount}',
+      shop_ho_approvals: '{n} من 2 موافقات',
+      shop_hs_draft: 'يحتاج تعديلاً', shop_hs_review: 'قيد المراجعة', shop_hs_listed: 'مفتوح للطلب',
+      shop_hs_funded: 'بلغ الحد الأدنى', shop_hs_failed: 'لم يبلغ الحد الأدنى، استرداد', shop_hs_delivered: 'سُلّم وتمت التسوية'
     }
   };
   // The dictionaries of the app are the single source for t(); the German strings live in src/i18n/de.json.
@@ -233,6 +303,7 @@
   }
 
   const CATEGORIES = ['oil', 'olives', 'dates', 'nuts', 'fruit', 'preserves', 'other'];
+  const CROPS = ['olive', 'pistachio', 'almond', 'pomegranate', 'walnut', 'date'];
   const DEST_KEY = 'faseela_shop_dest';
   const view = {
     status: 'idle',          // idle | loading | ready | error
@@ -242,7 +313,9 @@
     step: 'basket',          // basket | checkout
     quote: null, orderKey: '', busy: false, formError: '',
     orders: [], channels: null,
-    myFarms: [], editing: null   // editing: { farmId, product|null }
+    myFarms: [], editing: null,  // editing: { farmId, product|null }
+    presales: [],                // open harvest pre-orders, shaped like products (presale: true)
+    farmOffers: [], editingOffer: null  // editingOffer: { farmId, offer|null }
   };
 
   const api = () => window.FaseelaFirebase || null;
@@ -268,6 +341,11 @@
   const percent = (bps) => `${new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format((Number(bps) || 0) / 100)} %`;
   const countryName = (code) => {
     try { return new Intl.DisplayNames([locale()], { type: 'region' }).of(code) || code; } catch (error) { return code; }
+  };
+  /** A calendar day 'YYYY-MM-DD' (UTC on the server) in the reader's language. */
+  const day = (iso) => {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(iso)) ? new Date(`${iso}T00:00:00Z`) : null;
+    return date ? date.toLocaleDateString(locale(), { dateStyle: 'medium', timeZone: 'UTC' }) : '';
   };
   const dateTime = (ms) => (Number.isFinite(ms) ? new Date(ms).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const errorMessage = (error) => {
@@ -314,8 +392,9 @@
     const farm = farmOf(product.farmId);
     return view.rates.find((rate) => farm && rate.originCountry === farm.countryCode && rate.destCountry === view.dest && rate.currency === product.currency) || null;
   };
+  const allProducts = () => view.products.concat(view.presales);
   const basketLines = () => [...view.basket.entries()]
-    .map(([id, quantity]) => ({ product: view.products.find((p) => p.id === id), quantity }))
+    .map(([id, quantity]) => ({ product: allProducts().find((p) => p.id === id), quantity }))
     .filter((line) => line.product);
 
   /** Same formula as the server (private.order_quote); the server's numbers are the ones that count. */
@@ -337,13 +416,21 @@
     view.status = 'loading';
     render();
     try {
-      const [shop, origins, config] = await Promise.all([
+      const [shop, origins, config, presales] = await Promise.all([
         backend.listProducts(),
         typeof backend.listOrigins === 'function' ? backend.listOrigins() : Promise.resolve({ farms: [] }),
-        typeof backend.marketplaceConfig === 'function' ? backend.marketplaceConfig().catch(() => null) : Promise.resolve(null)
+        typeof backend.marketplaceConfig === 'function' ? backend.marketplaceConfig().catch(() => null) : Promise.resolve(null),
+        // An older database without pre-orders answers with an error: the shop then simply has none.
+        typeof backend.harvestOffersPublic === 'function' ? backend.harvestOffersPublic().catch(() => null) : Promise.resolve(null)
       ]);
       view.products = Array.isArray(shop.products) ? shop.products : [];
       view.rates = Array.isArray(shop.shippingRates) ? shop.shippingRates : [];
+      view.presales = (presales && Array.isArray(presales.data) ? presales.data : []).map((offer) => ({
+        id: offer.productId, farmId: offer.farmId, category: offer.category, name: offer.name, nameEn: offer.nameEn,
+        description: offer.description, descriptionEn: offer.descriptionEn, unit: offer.unit, priceMinor: offer.priceMinor,
+        currency: offer.currency, stockUnits: Math.max(0, (Number(offer.quotaUnits) || 0) - (Number(offer.reservedUnits) || 0)),
+        presale: true, offer
+      }));
       view.farms = (Array.isArray(origins.farms) ? origins.farms : []).map((farm) => ({
         farmId: farm.farmId || farm.farm_id, countryCode: farm.countryCode || farm.country_code, name: farm.name, nameEn: farm.nameEn || farm.name_en
       }));
@@ -354,7 +441,7 @@
       let saved = '';
       try { saved = localStorage.getItem(DEST_KEY) || ''; } catch (error) { saved = ''; }
       view.dest = destinations.includes(view.dest) ? view.dest : (destinations.includes(saved) ? saved : (destinations[0] || ''));
-      for (const id of [...view.basket.keys()]) if (!view.products.some((p) => p.id === id)) view.basket.delete(id);
+      for (const id of [...view.basket.keys()]) if (!allProducts().some((p) => p.id === id)) view.basket.delete(id);
       view.status = 'ready';
     } catch (error) {
       console.warn('[faseela] shop not loaded:', error && (error.code || error.message));
@@ -370,6 +457,7 @@
     const backend = api();
     view.orders = [];
     view.myFarms = [];
+    view.farmOffers = [];
     if (!backend || !signedIn()) return;
     const [orders, farms] = await Promise.all([
       typeof backend.listMyOrders === 'function' ? backend.listMyOrders().catch(() => null) : null,
@@ -377,6 +465,10 @@
     ]);
     view.orders = orders && orders.data && Array.isArray(orders.data.orders) ? orders.data.orders : [];
     view.myFarms = farms && farms.data && Array.isArray(farms.data.farms) ? farms.data.farms : [];
+    if (view.myFarms.length && typeof backend.farmHarvestOffers === 'function') {
+      const offers = await backend.farmHarvestOffers().catch(() => null);
+      view.farmOffers = offers && Array.isArray(offers.data) ? offers.data : [];
+    }
     if (view.orders.some((order) => order.status === 'awaiting_payment') && view.channels === null && typeof backend.paymentInstructions === 'function') {
       try {
         const { data } = await backend.paymentInstructions();
@@ -389,7 +481,7 @@
   function updateTab() {
     const tab = document.getElementById('tab-market-shop');
     if (!tab) return;
-    const useful = view.status === 'ready' && ((view.shopOpen && view.products.length > 0) || view.orders.length > 0 || view.myFarms.length > 0);
+    const useful = view.status === 'ready' && ((view.shopOpen && (view.products.length > 0 || view.presales.length > 0)) || view.orders.length > 0 || view.myFarms.length > 0);
     tab.hidden = !useful;
     if (!useful && typeof state === 'object' && state && state.marketplaceTrack === 'shop' && typeof switchMarketplaceTrack === 'function') {
       switchMarketplaceTrack('mature');
@@ -410,7 +502,7 @@
     else {
       if (!view.shopOpen) parts.push(h('p', { class: CLS.muted, role: 'status', id: 'shop-closed', text: tr('shop_closed') }));
       else if (view.step === 'checkout' && view.quote) parts.push(renderCheckout());
-      else parts.push(renderCatalogue(), renderBasket());
+      else parts.push(view.presales.length ? renderPresales() : null, renderCatalogue(), renderBasket());
       if (view.orders.length) parts.push(renderOrders());
       for (const farm of view.myFarms) parts.push(renderFarm(farm));
     }
@@ -427,9 +519,48 @@
     const head = h('div', { class: CLS.row }, [
       destinations.length ? labelled(tr('shop_dest_label'), select) : h('p', { class: CLS.muted, text: tr('shop_dest_none') })
     ]);
-    if (!view.products.length) return h('div', { class: 'space-y-4' }, [head, h('p', { class: CLS.muted, text: tr('shop_empty') })]);
+    if (!view.products.length) return h('div', { class: 'space-y-4' }, [head, view.presales.length ? null : h('p', { class: CLS.muted, text: tr('shop_empty') })]);
     return h('div', { class: 'space-y-4' }, [head,
       h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6', id: 'shop-grid' }, view.products.map(renderProduct))]);
+  }
+
+  /** Open campaigns: what is offered, how far it is from the minimum, until when it can be ordered, when it arrives. */
+  function renderPresales() {
+    return h('section', { class: 'space-y-4', id: 'shop-presales', 'aria-label': tr('shop_pre_title') }, [
+      h('div', { class: 'space-y-1' }, [h('h3', { class: CLS.h3, text: tr('shop_pre_title') }), h('p', { class: CLS.muted, text: tr('shop_pre_intro') })]),
+      h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6' }, view.presales.map(renderPresale))
+    ]);
+  }
+
+  function renderPresale(product) {
+    const offer = product.offer;
+    const sold = Number(offer.soldUnits) || 0;
+    const min = Math.max(1, Number(offer.minUnits) || 1);
+    const ships = !!rateFor(product);
+    const max = Math.min(50, product.stockUnits);
+    const quantity = h('input', { type: 'number', min: 1, max: Math.max(max, 1), value: Math.min(Math.max(view.basket.get(product.id) || 1, 1), Math.max(max, 1)), class: `${CLS.input} w-20`, inputmode: 'numeric', 'aria-label': `${tr('shop_qty')}: ${productName(product)}` });
+    const progress = h('div', { class: 'h-2 rounded-full bg-stone-200 dark:bg-stone-700 overflow-hidden', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': min, 'aria-valuenow': Math.min(sold, min), 'aria-label': tr('shop_pre_progress', { sold, min }) },
+      [h('div', { class: 'h-full bg-olive-700', style: `width:${Math.min(100, Math.round((sold / min) * 100))}%` })]);
+    const hint = product.stockUnits < 1 ? tr('shop_sold_out') : !ships ? tr('shop_no_ship') : '';
+    return h('article', { class: `${CLS.card} flex flex-col justify-between`, 'data-presale': product.id }, [
+      h('div', { class: 'space-y-2' }, [
+        h('span', { class: CLS.badge, text: tr('shop_pre_badge', { year: offer.seasonYear }) }),
+        h('h3', { class: CLS.title, text: productName(product) }),
+        productText(product) ? h('p', { class: CLS.muted, text: productText(product) }) : null,
+        h('p', { class: CLS.muted, text: `${tr(`shop_crop_${offer.crop}`)} · ${tr('shop_farm')}: ${(isArabic() ? offer.farmName : (offer.farmNameEn || offer.farmName)) || farmName(product.farmId)}` }),
+        progress,
+        h('p', { class: 'text-xs font-bold text-stone-800 dark:text-stone-100', text: tr('shop_pre_progress', { sold, min }) }),
+        h('p', { class: CLS.muted, text: tr('shop_pre_reserved', { reserved: offer.reservedUnits, quota: offer.quotaUnits }) }),
+        h('p', { class: CLS.muted, text: `${tr('shop_pre_until', { date: day(offer.saleUntil) })} · ${tr('shop_pre_delivery', { from: day(offer.deliveryFrom), until: day(offer.deliveryUntil) })}` })
+      ]),
+      h('div', { class: 'space-y-2' }, [
+        h('p', {}, [h('span', { class: 'text-xl font-black text-olive-800 dark:text-olive-300', text: money(product.priceMinor, product.currency) }),
+          h('span', { class: `${CLS.muted} ms-2`, text: tr('shop_per', { unit: product.unit }) })]),
+        hint ? h('p', { class: 'text-xs font-bold text-amber-700 dark:text-amber-300', text: hint }) : null,
+        h('div', { class: 'flex items-end gap-2' }, [quantity,
+          button(tr('shop_pre_add'), CLS.primary, () => addToBasket(product, Number(quantity.value)), { disabled: product.stockUnits < 1 || !ships, 'aria-label': `${tr('shop_pre_add')}: ${productName(product)}` })])
+      ])
+    ]);
   }
 
   function renderProduct(product) {
@@ -458,6 +589,8 @@
 
   function addToBasket(product, quantity) {
     const lines = basketLines();
+    // A pre-order travels alone: its refund (if the campaign fails) and the farm's held credit follow whole orders.
+    if (lines.some((line) => line.product.id !== product.id && (line.product.presale || product.presale))) { say(tr('shop_pre_alone')); return; }
     if (lines.length && lines[0].product.farmId !== product.farmId) { say(tr('shop_one_farm')); return; }
     const wanted = Math.max(1, Math.min(50, Number(product.stockUnits) || 0, Math.floor(quantity) || 1));
     view.basket.set(product.id, wanted);
@@ -510,7 +643,7 @@
       if (!view.orderKey) view.orderKey = (window.crypto && typeof window.crypto.randomUUID === 'function') ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}-shop-order`;
     } catch (error) {
       view.formError = errorMessage(error);
-      if (error && ['out-of-stock', 'product-unavailable'].includes(error.code)) { view.busy = false; await load(); view.formError = errorMessage(error); }
+      if (error && ['out-of-stock', 'product-unavailable', 'presale-closed'].includes(error.code)) { view.busy = false; await load(); view.formError = errorMessage(error); }
     }
     view.busy = false;
     render();
@@ -618,7 +751,9 @@
     const name = (isArabic() ? farm.name : (farm.nameEn || farm.name)) || farm.farmId;
     const editing = view.editing && view.editing.farmId === farm.farmId ? view.editing : null;
     const balances = Array.isArray(farm.balances) ? farm.balances : [];
-    const products = Array.isArray(farm.products) ? farm.products : [];
+    const offers = view.farmOffers.filter((offer) => offer.farmId === farm.farmId);
+    const offerIds = new Set(offers.map((offer) => offer.productId));
+    const products = (Array.isArray(farm.products) ? farm.products : []).filter((product) => !offerIds.has(product.productId));
     const orders = Array.isArray(farm.orders) ? farm.orders : [];
     const box = h('section', { class: CLS.card, 'data-farm': farm.farmId, 'aria-label': tr('shop_farm_title', { farm: name }) }, [
       h('div', { class: CLS.row }, [h('h3', { class: CLS.h3, text: tr('shop_farm_title', { farm: name }) }),
@@ -652,6 +787,7 @@
         ])
       ]);
     })));
+    box.append(renderFarmOffers(farm, offers));
     box.append(h('h4', { class: CLS.title, text: tr('shop_farm_orders') }));
     if (!orders.length) box.append(h('p', { class: CLS.muted, text: tr('shop_farm_no_orders') }));
     else box.append(h('ul', { class: 'space-y-2' }, orders.map((order) => h('li', { class: 'text-sm text-stone-800 dark:text-stone-100' }, [
@@ -659,6 +795,101 @@
       h('span', { class: 'ms-2', text: `${dateTime(order.createdAt)} · ${(order.lines || []).map((line) => `${line.quantity} × ${line.name} (${line.unit})`).join(', ')} · ${money(order.farmNetMinor === undefined ? order.itemsMinor - order.feeMinor : order.farmNetMinor, order.currency)}` })
     ]))));
     return box;
+  }
+
+  function renderFarmOffers(farm, offers) {
+    const editing = view.editingOffer && view.editingOffer.farmId === farm.farmId ? view.editingOffer : null;
+    const part = h('div', { class: 'space-y-3', 'data-farm-offers': farm.farmId }, [
+      h('div', { class: CLS.row }, [h('h4', { class: CLS.title, text: tr('shop_ho_title') }),
+        editing ? null : button(tr('shop_ho_new'), CLS.ghost, () => { view.editingOffer = { farmId: farm.farmId, offer: null }; render(); })]),
+      h('p', { class: CLS.muted, text: tr('shop_ho_hint') })
+    ]);
+    if (editing) part.append(renderOfferForm(farm, editing.offer));
+    if (!offers.length) { part.append(h('p', { class: CLS.muted, text: tr('shop_ho_none') })); return part; }
+    part.append(h('ul', { class: 'space-y-3' }, offers.map((offer) => {
+      const title = productName(offer);
+      return h('li', { class: 'border border-stone-200 dark:border-stone-700 rounded-2xl p-4 space-y-2', 'data-own-offer': offer.productId }, [
+        h('div', { class: CLS.row }, [h('span', { class: 'text-sm font-black text-stone-900 dark:text-white', text: `${title} · ${money(offer.priceMinor, offer.currency)} ${tr('shop_per', { unit: offer.unit })}` }),
+          h('span', { class: CLS.badge, text: tr(`shop_hs_${offer.status}`) })]),
+        h('p', { class: CLS.muted, text: `${tr(`shop_crop_${offer.crop}`)} ${offer.seasonYear} · ${tr('shop_ho_progress', { sold: offer.soldUnits, min: offer.minUnits, quota: offer.quotaUnits })}` }),
+        h('p', { class: CLS.muted, text: `${tr('shop_pre_until', { date: day(offer.saleUntil) })} · ${tr('shop_pre_delivery', { from: day(offer.deliveryFrom), until: day(offer.deliveryUntil) })}` }),
+        offer.status === 'review' ? h('p', { class: CLS.muted, text: tr('shop_ho_approvals', { n: offer.approvals }) }) : null,
+        offer.heldMinor ? h('p', { class: CLS.muted, text: tr('shop_ho_held', { amount: money(offer.heldMinor, offer.currency) }) }) : null,
+        offer.reviewNote ? h('p', { class: CLS.muted, text: `${tr('shop_note')}: ${offer.reviewNote}` }) : null,
+        offer.status === 'draft' || offer.status === 'review'
+          ? button(tr('shop_farm_edit'), CLS.ghost, () => { view.editingOffer = { farmId: farm.farmId, offer }; render(); }, { 'aria-label': `${tr('shop_farm_edit')}: ${title}` })
+          : null
+      ]);
+    })));
+    return part;
+  }
+
+  function renderOfferForm(farm, offer) {
+    const draft = offer || {};
+    const year = new Date().getUTCFullYear();
+    const text = (key, extra) => h('input', { type: 'text', class: CLS.input, value: draft[key] || '', maxlength: 120, ...(extra || {}) });
+    const number = (key, extra) => h('input', { type: 'number', class: CLS.input, min: 1, max: 1000000, inputmode: 'numeric', value: draft[key] === undefined ? '' : draft[key], ...(extra || {}) });
+    const date = (key) => h('input', { type: 'date', class: CLS.input, value: draft[key] || '' });
+    const f = {
+      crop: h('select', { class: CLS.input }, CROPS.map((c) => h('option', { value: c, text: tr(`shop_crop_${c}`), selected: c === (draft.crop || 'olive') }))),
+      category: h('select', { class: CLS.input }, CATEGORIES.map((c) => h('option', { value: c, text: tr(`shop_cat_${c}`), selected: c === (draft.category || 'oil') }))),
+      season: number('seasonYear', { min: 2024, max: 2100, value: draft.seasonYear || year }),
+      name: text('name', { dir: 'rtl', lang: 'ar' }), nameEn: text('nameEn', { dir: 'ltr', lang: 'en' }),
+      description: h('textarea', { class: CLS.input, rows: 3, maxlength: 1000, dir: 'rtl', lang: 'ar', text: draft.description || '' }),
+      descriptionEn: h('textarea', { class: CLS.input, rows: 3, maxlength: 1000, dir: 'ltr', lang: 'en', text: draft.descriptionEn || '' }),
+      unit: text('unit', { maxlength: 40 }),
+      price: h('input', { type: 'number', class: CLS.input, min: 0, step: 'any', inputmode: 'decimal', value: draft.priceMinor ? draft.priceMinor / unitFactor(draft.currency || 'EUR') : '' }),
+      currency: h('input', { type: 'text', class: CLS.input, maxlength: 3, value: draft.currency || 'EUR' }),
+      estimated: number('estimatedUnits', { min: 2 }), quota: number('quotaUnits'), min: number('minUnits'),
+      saleFrom: date('saleFrom'), saleUntil: date('saleUntil'), deliveryFrom: date('deliveryFrom'), deliveryUntil: date('deliveryUntil'),
+      evidence: h('textarea', { class: CLS.input, rows: 3, maxlength: 1000, text: draft.evidenceNote || '' })
+    };
+    const error = h('p', { class: CLS.alert, role: 'alert', hidden: true });
+    const fail = (message) => { error.textContent = message; error.hidden = false; };
+    const int = (input) => Math.floor(Number(input.value));
+    return h('form', { class: 'border border-stone-200 dark:border-stone-700 rounded-2xl p-4 space-y-3', id: 'shop-offer-form', novalidate: true, on: { submit: async (event) => {
+      event.preventDefault();
+      const currency = f.currency.value.trim().toUpperCase();
+      const price = Number(String(f.price.value).replace(',', '.'));
+      const [estimated, quota, min, season] = [int(f.estimated), int(f.quota), int(f.min), int(f.season)];
+      const dates = [f.saleFrom.value, f.saleUntil.value, f.deliveryFrom.value, f.deliveryUntil.value];
+      // Same rules as the server; ISO dates compare correctly as text.
+      const ok = f.name.value.trim().length >= 2 && f.unit.value.trim() && /^[A-Z]{3}$/.test(currency) && Number.isFinite(price) && price > 0
+        && [estimated, quota, min, season].every(Number.isFinite) && quota >= 1 && quota * 2 <= estimated && min >= 1 && min <= quota
+        && dates.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) && dates[0] <= dates[1] && dates[1] < dates[2] && dates[2] <= dates[3]
+        && f.evidence.value.trim().length >= 10;
+      if (!ok) { fail(tr('shop_ho_missing')); return; }
+      const payload = { farmId: farm.farmId, crop: f.crop.value, category: f.category.value, seasonYear: season,
+        name: f.name.value.trim(), nameEn: f.nameEn.value.trim(), description: f.description.value.trim(), descriptionEn: f.descriptionEn.value.trim(),
+        unit: f.unit.value.trim(), priceMinor: Math.round(price * unitFactor(currency)), currency,
+        estimatedUnits: estimated, quotaUnits: quota, minUnits: min,
+        saleFrom: dates[0], saleUntil: dates[1], deliveryFrom: dates[2], deliveryUntil: dates[3], evidenceNote: f.evidence.value.trim() };
+      if (offer) payload.productId = offer.productId;
+      try {
+        await api().farmerUpsertHarvestOffer(payload);
+        view.editingOffer = null;
+        say(tr('shop_ho_saved'));
+        await load();
+      } catch (err) { fail(errorMessage(err)); }
+    } } }, [
+      h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 gap-3' }, [
+        labelled(tr('shop_ho_crop'), f.crop), labelled(tr('shop_p_category'), f.category),
+        labelled(tr('shop_p_name'), f.name), labelled(tr('shop_p_name_en'), f.nameEn),
+        labelled(tr('shop_p_desc'), f.description), labelled(tr('shop_p_desc_en'), f.descriptionEn),
+        labelled(tr('shop_p_unit'), f.unit), labelled(tr('shop_ho_season'), f.season),
+        labelled(tr('shop_p_price'), f.price), labelled(tr('shop_p_currency'), f.currency),
+        labelled(tr('shop_ho_estimated'), f.estimated), labelled(tr('shop_ho_quota'), f.quota),
+        labelled(tr('shop_ho_min'), f.min), h('span'),
+        labelled(tr('shop_ho_sale_from'), f.saleFrom), labelled(tr('shop_ho_sale_until'), f.saleUntil),
+        labelled(tr('shop_ho_delivery_from'), f.deliveryFrom), labelled(tr('shop_ho_delivery_until'), f.deliveryUntil)
+      ]),
+      labelled(tr('shop_ho_evidence'), f.evidence),
+      error,
+      h('div', { class: 'flex flex-wrap gap-3' }, [
+        h('button', { type: 'submit', class: CLS.primary, text: tr('shop_p_submit') }),
+        button(tr('shop_p_cancel'), CLS.ghost, () => { view.editingOffer = null; render(); })
+      ])
+    ]);
   }
 
   function renderProductForm(farm, product) {

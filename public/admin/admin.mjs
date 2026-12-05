@@ -1,7 +1,7 @@
 // Faseela admin panel (separate page, same backend API and the same server-side authorisation as the app).
 // Every list is rendered with textContent only; nothing from the server is ever inserted as HTML.
 // The page holds no privileges of its own: each call is checked by the database (roles, four-eyes, screening).
-import '../supabase-client.mjs?v=8fe14a5d38de';
+import '../supabase-client.mjs?v=b583074244ae';
 
 const SUPABASE_ORIGIN = 'https://riyvlhlhzxxerlwqoxsy.supabase.co';
 const IDLE_LIMIT_MS = 30 * 60 * 1000;
@@ -1092,6 +1092,9 @@ const ORDER_STATUS = {
   shipped: ['versandt', 'badge-ok'], delivered: ['zugestellt', 'badge-ok'], cancelled: ['storniert', ''], expired: ['abgelaufen', ''], rejected: ['abgelehnt', 'badge-bad'], refunded: ['erstattet', 'badge-bad']
 };
 const PRODUCT_STATUS = { pending_review: ['wartet auf Prüfung', 'badge-warn'], listed: ['im Shop', 'badge-ok'], unlisted: ['ausgeblendet', ''], rejected: ['abgelehnt', 'badge-bad'] };
+const OFFER_STATUS = { draft: ['zurück beim Hof', 'badge-warn'], review: ['wartet auf Prüfung', 'badge-warn'], listed: ['offen für Bestellungen', 'badge-ok'],
+  funded: ['Mindestmenge erreicht', 'badge-ok'], failed: ['Mindestmenge verfehlt', 'badge-bad'], delivered: ['geliefert, abgerechnet', ''] };
+const CROP_LABEL = { olive: 'Olive', pistachio: 'Pistazie', almond: 'Mandel', pomegranate: 'Granatapfel', walnut: 'Walnuss', date: 'Dattel' };
 const PRODUCT_CATEGORY = { oil: 'Öl', olives: 'Oliven', dates: 'Datteln', nuts: 'Nüsse', fruit: 'Obst', preserves: 'Eingemachtes', other: 'Sonstiges' };
 /** Minor units per currency as Intl knows them (EUR 2, TND 3, JPY 0). */
 const unitFactor = (currency) => { try { return 10 ** new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits; } catch (error) { return 100; } };
@@ -1104,8 +1107,11 @@ const statusBadge = (map, status) => { const [text, tone] = map[status] || [stat
 /** Marketplace: orders with their payment decision and shipping, the farms' products, fee, shipping prices, farm access. */
 async function viewMarket(view) {
   const isAdmin = session.user.role === 'admin';
-  const [{ data }, users] = await Promise.all([api().adminListMarketplace(), isAdmin ? api().adminListUsers() : Promise.resolve([])]);
+  const [{ data }, users, offerList] = await Promise.all([api().adminListMarketplace(), isAdmin ? api().adminListUsers() : Promise.resolve([]),
+    typeof api().adminListHarvestOffers === 'function' ? api().adminListHarvestOffers().catch((error) => { logError('harvest offers', error); return null; }) : Promise.resolve(null)]);
   const market = data || {};
+  const offers = asList(offerList && offerList.data);
+  const offerIds = new Set(offers.map((offer) => offer.productId));
   const farms = asList(market.farms);
   const farmLabel = (farmId) => { const farm = farms.find((f) => f.farmId === farmId); return farm ? (farm.nameEn || farm.name || farmId) : farmId; };
   const done = (message) => (ok) => { if (ok) { toast(message); show('market'); } };
@@ -1239,8 +1245,8 @@ async function viewMarket(view) {
     }))
   ])]));
 
-  // ---- products
-  const products = asList(market.products);
+  // ---- products (pre-orders are reviewed in their own section below)
+  const products = asList(market.products).filter((product) => !offerIds.has(product.productId));
   view.append(el('h3', { text: 'Produkte der Höfe' }));
   if (!products.length) view.append(stateBlock('empty', 'Noch kein Hof hat ein Produkt eingereicht.'));
   else view.append(el('div', { class: 'table-wrap' }, [el('table', {}, [
@@ -1270,6 +1276,59 @@ async function viewMarket(view) {
         el('td', { text: fmtInt(product.stockUnits) }),
         el('td', {}, [statusBadge(PRODUCT_STATUS, product.status)]),
         isAdmin ? el('td', {}, [el('div', { class: 'row' }, actions)]) : null
+      ]);
+    }))
+  ])]));
+
+  // ---- harvest pre-orders: four-eyes review, campaign state, settlement
+  view.append(el('h3', { text: 'Ernte-Vorbestellungen' }),
+    el('p', { class: 'muted', text: 'Ein Hof bietet höchstens die Hälfte der geschätzten Ernte vorab an. Zwei verschiedene Konten (nicht vom Hof) müssen freigeben. Nach Verkaufsende schließt ein stündlicher Job die Kampagne: Mindestmenge erreicht = finanziert (30 % des Hofanteils auszahlbar), sonst gescheitert (alle bezahlten Bestellungen erstatten). Der Rest wird erst nach „Als geliefert abschließen“ auszahlbar.' }));
+  if (!offers.length) view.append(stateBlock('empty', 'Noch keine Ernte-Vorbestellung eingereicht.'));
+  else view.append(el('div', { class: 'table-wrap' }, [el('table', {}, [
+    el('thead', {}, [el('tr', {}, ['Angebot', 'Hof', 'Preis', 'Menge', 'Verkauft', 'Zeitraum', 'Status', 'Aktionen'].map((text) => el('th', { scope: 'col', text })))]),
+    el('tbody', {}, offers.map((offer) => {
+      const title = offer.nameEn || offer.name;
+      const actions = [];
+      const review = (decision, label, tone, text) => el('button', { type: 'button', class: `btn btn-sm ${tone}`, text: label, 'aria-label': `${label}: ${title}`, on: { click: () => {
+        const note = el('textarea', { rows: 3, maxlength: 500 });
+        openDialog({
+          title: `${label}: ${title}`, confirmLabel: label, danger: decision === 'reject', text,
+          build: (body) => body.append(field(decision === 'reject' ? 'Begründung für den Hof' : 'Notiz (optional)', note)),
+          onConfirm: () => {
+            if (decision === 'reject' && note.value.trim().length < 3) throw userError('Bitte eine Begründung angeben.');
+            return api().adminReviewHarvestOffer({ productId: offer.productId, decision, note: note.value.trim() });
+          }
+        }).then(done(decision === 'reject' ? 'Angebot an den Hof zurückgegeben.' : 'Freigabe gespeichert.'));
+      } } });
+      if (offer.status === 'review' && !offer.ownFarm && !offer.approvedByMe) {
+        actions.push(review('approve', offer.approvals ? '2. Freigabe' : '1. Freigabe', 'btn-primary', offer.approvals
+          ? `Mit Ihrer Freigabe ist das Angebot sofort bestellbar: ${fmtInt(offer.quotaUnits)} × ${offer.unit} zu ${fmtPrice(offer.priceMinor, offer.currency)} bis ${offer.saleUntil}.`
+          : 'Erste Freigabe. Bestellbar wird das Angebot erst nach der Freigabe eines zweiten Kontos.'));
+        actions.push(review('reject', 'Zurückgeben', 'btn-danger', 'Der Hof sieht die Begründung, kann das Angebot überarbeiten und erneut einreichen. Bisherige Freigaben verfallen.'));
+      } else if (offer.status === 'review') {
+        actions.push(el('span', { class: 'item-meta', text: offer.ownFarm ? 'eigener Hof: Prüfung durch andere Konten' : 'Ihre Freigabe liegt vor, zweites Konto nötig' }));
+      }
+      if (offer.status === 'funded') {
+        actions.push(el('button', { type: 'button', class: 'btn btn-sm btn-primary', text: 'Als geliefert abschließen', 'aria-label': `Als geliefert abschließen: ${title}`, on: { click: () => openDialog({
+          title: `Als geliefert abschließen: ${title}`, confirmLabel: 'Abschließen',
+          text: `Erst bestätigen, wenn jede Bestellung dieser Kampagne zugestellt oder erstattet ist. Danach ist der restliche Hofanteil (${fmtPrice(offer.heldMinor, offer.currency)}) auszahlbar.`,
+          onConfirm: () => api().adminSetHarvestOfferDelivered({ productId: offer.productId })
+        }).then(done('Kampagne abgeschlossen.')) } }));
+      }
+      return el('tr', {}, [
+        el('td', {}, [el('div', { text: title }), el('div', { class: 'item-meta', text: `${CROP_LABEL[offer.crop] || offer.crop} · Saison ${offer.seasonYear} · ${offer.unit}` }),
+          el('div', { class: 'item-meta', text: `Schätzung: ${offer.evidenceNote}` }),
+          offer.reviewNote ? el('div', { class: 'item-meta', text: `Notiz: ${offer.reviewNote}` }) : null]),
+        el('td', { text: offer.farmNameEn || offer.farmName || offer.farmId }),
+        el('td', { text: fmtPrice(offer.priceMinor, offer.currency) }),
+        el('td', {}, [el('div', { text: `Kontingent ${fmtInt(offer.quotaUnits)} von geschätzt ${fmtInt(offer.estimatedUnits)}` }), el('div', { class: 'item-meta', text: `Minimum ${fmtInt(offer.minUnits)}` })]),
+        el('td', {}, [el('div', { text: `${fmtInt(offer.soldUnits)} bezahlt · ${fmtInt(offer.reservedUnits)} reserviert` }),
+          offer.openOrders ? el('div', { class: 'item-meta', text: `${fmtInt(offer.openOrders)} offene Bestellung(en)` }) : null,
+          offer.refundsOpen ? el('div', { class: 'item-meta', text: `${fmtInt(offer.refundsOpen)} Erstattung(en) offen: unter Bestellungen „Erstatten“` }) : null,
+          offer.heldMinor ? el('div', { class: 'item-meta', text: `einbehalten: ${fmtPrice(offer.heldMinor, offer.currency)}` }) : null]),
+        el('td', {}, [el('div', { text: `Verkauf ${offer.saleFrom} bis ${offer.saleUntil}` }), el('div', { class: 'item-meta', text: `Lieferung ${offer.deliveryFrom} bis ${offer.deliveryUntil}` })]),
+        el('td', {}, [statusBadge(OFFER_STATUS, offer.status), offer.status === 'review' ? el('div', { class: 'item-meta', text: `${offer.approvals} von 2 Freigaben` }) : null]),
+        el('td', {}, [el('div', { class: 'row' }, actions)])
       ]);
     }))
   ])]));
