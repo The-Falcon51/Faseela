@@ -92,6 +92,24 @@ begin
   perform pg_temp.chk('state lists rules, jobs and log', jsonb_array_length(v_j->'rules') = 4 and exists (select 1 from jsonb_array_elements(v_j->'jobs') e where e->>'name' = 'faseela-automations' and (e->>'active')::boolean)
     and exists (select 1 from jsonb_array_elements(v_j->'jobs') e where e->>'name' = 'faseela-kpi-snapshot') and jsonb_array_length(v_j->'log') >= 2, left(v_j::text, 300));
   perform pg_temp.chk('job commands are not exposed', v_j::text not like '%http_post%' and v_j::text not like '%outbox_token%');
+  -- Run history: latest run per job and 24 h failures come from one pass; the hourly ops check keeps 7 days.
+  perform pg_temp.as_pg();
+  insert into cron.job_run_details (jobid, status, start_time, end_time)
+  select jobid, s, now() - make_interval(mins => m), now() - make_interval(mins => m) + interval '1 second'
+    from cron.job, (values ('succeeded', 30), ('failed', 90), ('failed', 120), ('failed', 60 * 24 * 2), ('succeeded', 60 * 24 * 10)) v(s, m)
+   where jobname = 'faseela-automations';
+  perform pg_temp.as_user(c_a);
+  v_j := public.admin_automation_state();
+  perform pg_temp.chk('job shows latest run and failures of the last 24 h', exists (select 1 from jsonb_array_elements(v_j->'jobs') e
+    where e->>'name' = 'faseela-automations' and e->>'lastStatus' = 'succeeded' and (e->>'failures24h')::int = 2), left(v_j::text, 400));
+  v_j := public.admin_system_status('{}'::jsonb);
+  perform pg_temp.chk('system status shows latest run per job', exists (select 1 from jsonb_array_elements(v_j->'jobs') e
+    where e->>'name' = 'faseela-automations' and e->>'lastStatus' = 'succeeded'), left((v_j->'jobs')::text, 400));
+  perform pg_temp.as_pg();
+  perform private.ops_check();
+  perform pg_temp.chk('ops check prunes cron history older than 7 days',
+    not exists (select 1 from cron.job_run_details where end_time < now() - interval '7 days')
+    and exists (select 1 from cron.job_run_details where end_time < now() - interval '1 day'));
   perform pg_temp.chk('foreign job name refused', pg_temp.call_as(c_a, $q$select public.admin_set_job_active('{"name":"other-job","active":false}'::jsonb)$q$) = 'invalid-argument');
   perform pg_temp.chk('unknown job refused', pg_temp.call_as(c_a, $q$select public.admin_set_job_active('{"name":"faseela-nope","active":false}'::jsonb)$q$) = 'not-found');
   perform pg_temp.as_user(c_a);

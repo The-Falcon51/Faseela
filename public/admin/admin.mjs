@@ -1,7 +1,7 @@
 // Faseela admin panel (separate page, same backend API and the same server-side authorisation as the app).
 // Every list is rendered with textContent only; nothing from the server is ever inserted as HTML.
 // The page holds no privileges of its own: each call is checked by the database (roles, four-eyes, screening).
-import '../supabase-client.mjs';
+import '../supabase-client.mjs?v=b583074244ae';
 
 const SUPABASE_ORIGIN = 'https://riyvlhlhzxxerlwqoxsy.supabase.co';
 const IDLE_LIMIT_MS = 30 * 60 * 1000;

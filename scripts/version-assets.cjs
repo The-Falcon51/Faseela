@@ -18,14 +18,39 @@ const pub = path.resolve(__dirname, '..', 'public');
 const VERSIONED = ['events.js', 'app.js', 'assistant-knowledge.js', 'shop.js', 'supabase-client.mjs', 'assets/tailwind.css'];
 // Loaded by the versioned files themselves; they change the build id too.
 const ALSO_HASHED = ['i18n-de.js', 'data-mappers.mjs'];
+// Separate pages (admin panel, password reset). They reference the same code by relative URL, so they get the same
+// ?v=<build id>: a browser that still holds an old supabase-client.mjs for the unversioned URL can never reuse it.
+// Their own files are hashed with the ?v= stripped, because the id is written into them.
+const PAGES = [
+  { file: 'admin/index.html', refs: [/((?:src|href)="admin\.(?:mjs|css))(?:\?v=[0-9a-f]+)?"/g] },
+  { file: 'admin/admin.mjs', refs: [/(import '\.\.\/supabase-client\.mjs)(?:\?v=[0-9a-f]+)?'/g] },
+  { file: 'auth/reset.html', refs: [/((?:src|href)="(?:\.\.\/supabase-client\.mjs|(?:\.\/)?reset\.mjs))(?:\?v=[0-9a-f]+)?"/g] }
+];
+const PAGE_HASHED = ['admin/admin.css', 'auth/reset.mjs'];
+const stripVersion = (text) => text.replace(/\?v=[0-9a-f]+(?=["'])/g, '');
 
 function buildId() {
   const hash = crypto.createHash('sha256');
-  for (const file of [...VERSIONED, ...ALSO_HASHED]) {
+  for (const file of [...VERSIONED, ...ALSO_HASHED, ...PAGE_HASHED]) {
     hash.update(file);
     hash.update(fs.readFileSync(path.join(pub, file)));
   }
+  for (const { file } of PAGES) {
+    hash.update(file);
+    hash.update(stripVersion(fs.readFileSync(path.join(pub, file), 'utf8')));
+  }
   return hash.digest('hex').slice(0, 12);
+}
+
+function versionedPages(id) {
+  return PAGES.map(({ file, refs }) => {
+    let text = fs.readFileSync(path.join(pub, file), 'utf8');
+    for (const ref of refs) {
+      if (!new RegExp(ref.source).test(text)) throw new Error(`${file} does not contain ${ref.source}`);
+      text = text.replace(ref, (match, head) => `${head}?v=${id}${match.slice(-1)}`);
+    }
+    return [file, text];
+  });
 }
 
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -53,7 +78,7 @@ function versioned(id) {
 function run(checkOnly) {
   const id = buildId();
   const next = versioned(id);
-  const files = [['index.html', next.html], ['sw.js', next.sw]];
+  const files = [['index.html', next.html], ['sw.js', next.sw], ...versionedPages(id)];
   const stale = files.filter(([name, content]) => fs.readFileSync(path.join(pub, name), 'utf8') !== content).map(([name]) => name);
   if (checkOnly) {
     if (stale.length) {
