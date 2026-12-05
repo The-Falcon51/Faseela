@@ -82,7 +82,7 @@ cd android
 npx cap open ios
 ```
 أو فتح الملف مباشرة:  
-`ios/App/App.xcworkspace` (أو `App.xcodeproj`) داخل Xcode:
+`ios/App/App.xcodeproj` داخل Xcode:
 1. في تبويب **Signing & Capabilities**: اختر فريق التطوير الخاص بك (**Team**) ليقوم Xcode بإنشاء شهادات `Distribution Certificate` والـ `Provisioning Profile` تلقائياً.
 2. التحقق من رقم الإصدار `1.0.0` ورقم البناء `1`.
 3. التحقق من إدراج نصوص تبرير الأذونات في `Info.plist`:
